@@ -101,16 +101,18 @@
     position: relative;
   }
   .app-btn {
-    border: 1px solid var(--line);
-    border-radius: 2px;
-    background: var(--box);
+    border: none;
+    border-radius: 12px;
+    background: var(--paper);
     color: var(--ink);
     font-size: 12.5px;
+    font-weight: 700;
     padding: 6px 12px;
     cursor: pointer;
   }
   .app-btn:focus-visible {
-    outline: 2px solid var(--link);
+    background: var(--box-strong);
+    outline: none;
   }
   .app-panel {
     position: absolute;
@@ -118,11 +120,10 @@
     top: calc(100% + 6px);
     z-index: 100;
     width: 180px;
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 2px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
-    padding: 12px 14px 4px;
+    background: var(--box);
+    border: none;
+    border-radius: 14px;
+    padding: 12px 14px 6px;
     font-size: 13px;
   }
   .app-panel fieldset {

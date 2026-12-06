@@ -357,6 +357,10 @@
     <footer class="page-foot">
       <p>This page was last edited on 3 July 2026, by its subject, which explains a lot.</p>
       <p>
+        Content &copy; 2026 Amr Thabit. All rights reserved. No use to train AI or machine
+        learning models without written permission. See <a href="/LICENSE.txt">the licence</a>.
+      </p>
+      <p>
         This site is a loving parody of a Wikipedia article. It is not affiliated with, or
         endorsed by, Wikipedia or the Wikimedia Foundation, whose citations are more rigorous.
       </p>
@@ -377,9 +381,10 @@
   }
   .wm {
     display: block;
-    font-family: 'Linux Libertine', Georgia, 'Times New Roman', serif;
+    font-family: 'Archivo', sans-serif;
+    font-weight: 900;
     font-size: 24px;
-    letter-spacing: 0.02em;
+    letter-spacing: -0.02em;
   }
   .wm small {
     font-size: 19px;

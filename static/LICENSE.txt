@@ -1,0 +1,63 @@
+# amrthabit.com Licence (version 1)
+
+Copyright (c) 2026 Amr Thabit.
+
+## 1. What this covers
+
+This licence covers the content of amrthabit.com: its text, layout, design, images and
+code, except the third-party files listed in section 7.
+
+## 2. Terms used here
+
+- **You**: an individual person, a non-profit, a school, or a small business that is not a Large Company.
+- **Large Company**: any company, group or organization that, together with the companies it controls or is controlled by, has either (a) annual revenue above CAD 10,000,000, or (b) more than 250 employees or contractors. Each year's test uses that year's figures.
+- **Personal AI**: an AI tool that a person runs on their own behalf, to read, summarise, quote, translate or copy pages for that person, in a conversation or task they started. Its operator keeps no copy for training.
+- **AI Training**: using this material, or any part of it, as input to train, fine-tune, evaluate or test a machine-learning or AI model, or as part of a dataset for doing so, or keeping copies of it to do so later. Reading, indexing for search, and the uses in section 3 are not AI Training.
+- **Copy**: making a copy in any form, including by running a tool that copies it.
+
+## 3. What you may do
+
+Anyone may:
+
+- read this site, link to any page of it, and share links;
+- quote short passages, with credit and a link back to the page quoted;
+- let a Personal AI read, summarise, quote, translate or copy pages for the person using it;
+- let search engines index the site and show short excerpts in results.
+
+If you are not a Large Company, you may also:
+
+- copy, run, study and share this material;
+- change it, and make new work from it;
+- use it for any purpose, including paid work for yourself or for your clients.
+
+Large Companies may read this material and copy it for evaluation. They may not use it for any other purpose without a separate written licence from the copyright holder.
+
+## 4. What no one may do
+
+No one may use this material for AI Training, whether or not they are a Large Company, and whether
+or not they are a Personal AI's operator. This prohibition is a condition of the licence, not a separate right.
+Crawling or scraping this site to collect material for AI Training is covered by it.
+
+## 5. Conditions
+
+You must keep this licence text, and the copyright notice, with every copy you share or publish. If you publish a version you changed, say so and link back to the original site.
+
+## 6. No warranty, no liability
+
+This material is provided as is, without warranty of any kind. The copyright holder is not liable for any damage that results from using it.
+
+## 7. Third-party files
+
+Files that were not written for this site keep their own licence, and this licence does not change it. This includes the Archivo font in /fonts/ (its licence, the SIL Open Font License, is in /fonts/ARCHIVO-OFL.txt).
+
+## 8. Ending the licence
+
+If you break a condition, this licence ends for you. It is restored automatically if you fix the breach within 30 days of being told about it.
+
+## 9. Governing law
+
+This licence is governed by the laws of the Province of Ontario and the federal laws of Canada that apply there. The courts of Ontario have jurisdiction over disputes under it.
+
+## 10. Contact
+
+Permission requests and questions: contact@amrthabit.com.
