@@ -635,37 +635,18 @@ html[data-font=large] .chrome {
   display: none;
 }
 
-/* LABEL: card-pop. The wait made visible: while the mouse rests on a card the whole card, header
-   too, turns green; leaving an open one does the same to the area around it. The curve is
+/* LABEL: card-pop. The wait made visible: while the mouse rests on a card its words turn green;
+   once it has left an open one, they do the same. Backgrounds stay still. The curve is
    exponential, so hardly anything shows at first and most of it arrives at the end.
    500ms is DWELL in site.js. */
-:root {
-  --ramp: cubic-bezier(0.7, 0, 0.84, 0);
-}
 @media (hover: hover) and (pointer: fine) {
-  .page :is(.infobox, .wikitable):hover {
-    animation: dwell 500ms var(--ramp) forwards;
-  }
-  .page :is(.infobox, .wikitable):hover :is(thead th, .ib-title) {
-    animation: dwell-head 500ms var(--ramp) forwards;
-  }
-  /* on the way out it is the dimmed area, where the mouse now is, that fills and snaps */
-  .pop-shade:has(+ .pop.big:not(:hover)) {
-    animation: dwell-out 500ms var(--ramp) forwards;
+  .page :is(.infobox, .wikitable):hover :is(th, td, a, .ib-title),
+  .pop.big:not(:hover) :is(th, td, a, caption, .ib-title) {
+    animation: dwell 500ms cubic-bezier(0.7, 0, 0.84, 0) forwards;
   }
 }
 @keyframes dwell {
   to {
-    background-color: color-mix(in srgb, var(--link) 28%, var(--box));
-  }
-}
-@keyframes dwell-head {
-  to {
-    background-color: color-mix(in srgb, var(--link) 40%, var(--box-strong));
-  }
-}
-@keyframes dwell-out {
-  to {
-    background-color: rgb(31 138 60 / 0.65);
+    color: var(--link);
   }
 }
