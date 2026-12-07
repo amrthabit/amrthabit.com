@@ -1,74 +1,35 @@
 # amrthabit.com
 
-A personal website styled as a Wikipedia article about its subject, built with SvelteKit. English at `/`, Arabic (RTL) at `/ar`.
+A personal website laid out like an encyclopedia article. English at `/`, Arabic (right to left) at `/ar`.
+Plain HTML, CSS and JavaScript: no framework, no packages, no build step.
 
-## Features
-
-- Wikipedia-article parody: infobox, contents box, wikitables, references, [citation needed], stub notice
-- Light by default, matches the system theme, with a Wikipedia-style Appearance panel (text size, color, width) persisted in localStorage
-- Full Arabic translation with a proper RTL document, linked via the language bar
-- JSON-LD Person schema and per-language Open Graph tags
-- Fully static: every route is prerendered at build time
-
-## Tech Stack
-
-- **SvelteKit** (Svelte 5, adapter-static) - prerendered static output
-- **SCSS** - shared article skin with CSS logical properties so RTL mirrors automatically
-- **TypeScript** - for type safety
-- **Vite** - fast bundling and development server
-
-## Development
-
-### Prerequisites
-
-- Node.js (v20+)
-- npm
-
-### Setup
-
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/amrthabit/amrthabit.com.git
-   cd amrthabit.com
-   ```
-
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Start development server:
-   ```bash
-   npm run dev
-   ```
-
-4. Open your browser and visit `http://localhost:5173`
-
-### Building for Production
-
-To create a production build:
+## Run it
 
 ```bash
-npm run build
+./serve.py          # http://localhost:8000
 ```
 
-The output will be in the `build` directory as plain static files.
+Needs only Python 3. Edit a file in `site/` and reload.
 
-### Deployment
+## Deploy it
 
-The build is fully static:
+```bash
+./deploy.sh         # needs the AWS CLI and the amrthabit-deploy profile
+```
 
-- **Static hosting / self-hosted**: serve the contents of the `build` directory with any web server
-- **Vercel/Netlify**: connect the repository; the static adapter output deploys as-is
+## The files
 
-## Project Structure
+- `site/index.html`, `site/ar.html` - the two pages. All the words are here; change both
+- `site/site.css` - every style. Light is the default; the Appearance panel sets `data-theme` and `data-font` on `<html>`. Written with logical properties, so the Arabic page mirrors by itself
+- `site/site.js` - saved appearance settings, the Appearance panel, a short vibration on controls, and the card pop: a mouse resting on a card fades it out, grows it, fades in the fuller version, dims the page and holds scrolling still
+- `site/history/NN/` - earlier versions of the site, served as they were
+- `site/fonts/`, `site/design/`, `site/ppltally/` - fonts, 20 design mockups, the PPL Tally App Store pages
 
-See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for a detailed breakdown of the project architecture.
+Anything with the class `more` is hidden on the page and shown only in an opened card.
 
-## License
+The Stack column in the Projects table is a snapshot taken on 2026-12-06; update it by hand.
+The profile data in the head of each page carries `dateModified`; update it with the text.
 
-MIT
+## Licence
 
-## Author
-
-Amr Thabit
+[site/LICENSE.txt](site/LICENSE.txt): free for people and small organizations, no AI training, third-party files keep their own licences.

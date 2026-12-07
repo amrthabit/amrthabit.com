@@ -1,0 +1,636 @@
+@charset "UTF-8";
+/* Reset and base styles */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Arabic letters: IBM Plex Sans Arabic, the same face teca uses (web-teca src/theme.css,
+   LABEL: arabic-font). Archivo has no Arabic, so these faces take only the Arabic blocks and
+   Latin keeps Archivo. SIL OFL 1.1. */
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/IBMPlexSansArabic-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/IBMPlexSansArabic-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/IBMPlexSansArabic-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/IBMPlexSansArabic-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+/* Archivo, the ios-tally (PPL Tally) face. SIL OFL; licence in static/fonts/ARCHIVO-OFL.txt.
+   Served from our own origin, so no third-party font request. */
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/Archivo-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/Archivo-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/Archivo-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/Archivo-ExtraBold.ttf") format("truetype");
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Archivo";
+  src: url("/fonts/Archivo-Black.ttf") format("truetype");
+  font-weight: 900;
+  font-display: swap;
+}
+/* Palette, from ios-tally's Style.swift: black ground, one accent (#5fd97a, "live"), danger red.
+   No borders, no rules, no square corners: everything is a flat fill on a card.
+   Depth comes from the fill steps only (page, paper card, inner card, strong card).
+   Dark is the ios-tally look. Light is the same language on white; its link green is darkened
+   so text on white passes contrast.
+   No data-theme attribute = light, the default. The Appearance panel sets data-theme="dark",
+   or "system" to follow the device. */
+:root {
+  --bg: #ffffff;
+  --paper: #ffffff;
+  --ink: #000000;
+  --mut: #6b6b6b;
+  --box: #f2f2f7;
+  --box-strong: #e5e5ea;
+  --link: #1f8a3c;
+  --on-accent: #ffffff;
+  --red: #d70015;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme=system] {
+    --bg: #000000;
+    --paper: #1c1c1e;
+    --ink: #ffffff;
+    --mut: #9a9a9a;
+    --box: #2c2c2e;
+    --box-strong: #3a3a3c;
+    --link: #5fd97a;
+    --on-accent: #06250f;
+    --red: #ff3a30;
+  }
+}
+:root[data-theme=dark] {
+  --bg: #000000;
+  --paper: #1c1c1e;
+  --ink: #ffffff;
+  --mut: #9a9a9a;
+  --box: #2c2c2e;
+  --box-strong: #3a3a3c;
+  --link: #5fd97a;
+  --on-accent: #06250f;
+  --red: #ff3a30;
+}
+
+html {
+  height: 100%;
+  /* no bounce past the end or start of the page (Firefox showed a bump there) */
+  overscroll-behavior: none;
+  /* scrollbar hidden; the page still scrolls with wheel, keyboard and touch */
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  min-height: 100%;
+}
+
+body {
+  container-type: inline-size;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Archivo", sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  /* the page column reflows and stays centered at any zoom; never scroll sideways */
+  overflow-x: hidden;
+  overflow-wrap: break-word;
+}
+
+a {
+  color: var(--link);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* ------------------------------------------------------------------
+   Wikipedia article skin, shared by / (LTR) and /ar (RTL).
+   Written with CSS logical properties so dir="rtl" mirrors it for free.
+   ------------------------------------------------------------------ */
+/* the whole article is one rounded paper card on the grey page */
+/* One distance from the screen edge on all four sides. The card is 1000px wide at most and
+   centred, so the space left on each side is (width - 1000px) / 2. The top and bottom use that same
+   number, so the distance is even at any width or zoom. On a phone the number is 0.
+   cqw is measured on body (container-type below), so a scrollbar does not shift it. */
+.chrome {
+  --edge: max(0px, calc((100cqw - 1000px) / 2));
+  min-height: calc(100vh - 2 * var(--edge));
+  background: var(--paper);
+  max-width: 1000px;
+  margin: var(--edge) auto;
+  border-radius: 18px;
+  padding-bottom: 8px;
+}
+
+/* Appearance panel hooks (attributes live on <html>) */
+html[data-font=small] .chrome {
+  zoom: 0.88;
+}
+
+html[data-font=large] .chrome {
+  zoom: 1.18;
+}
+
+/* last-revised date, right after the paragraph's last word: the same type, only fainter */
+.rev-date {
+  opacity: 0.45;
+  white-space: nowrap;
+}
+
+/* article: starts at the top of the paper card (no site header) */
+.page {
+  padding: 22px 24px 24px;
+}
+
+.langbar {
+  float: inline-end;
+  font-size: 13.5px;
+  font-weight: 700;
+  margin-top: 8px;
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+}
+
+/* the weight is the headline: black, big, tight. No rule under it: space does the job */
+.page h1 {
+  font-family: "Archivo", sans-serif;
+  font-size: 40px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+}
+
+/* infobox: a card, filled, no border */
+.infobox {
+  float: inline-end;
+  width: 270px;
+  border: none;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--box);
+  font-size: 12.5px;
+  line-height: 1.5;
+  margin: 0 0 16px;
+  margin-inline-start: 20px;
+  padding: 6px;
+}
+
+.ib-title {
+  background: var(--box-strong);
+  border-radius: 10px;
+  text-align: center;
+  font-weight: 900;
+  font-size: 15px;
+  padding: 6px;
+  margin-bottom: 4px;
+}
+
+.infobox table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+}
+
+.infobox th {
+  text-align: start;
+  vertical-align: top;
+  font-weight: 700;
+  width: 84px;
+  padding: 4px 6px;
+  padding-inline-end: 8px;
+}
+
+.infobox td {
+  vertical-align: top;
+  padding: 4px 6px;
+}
+
+/* previous versions: a small card under the infobox. It does not pop */
+.versions {
+  float: inline-end;
+  clear: inline-end;
+  width: 270px;
+  border-radius: 14px;
+  background: var(--box);
+  font-size: 12.5px;
+  margin: 0 0 16px;
+  margin-inline-start: 20px;
+  padding: 6px;
+}
+
+.versions a {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 6px;
+  font-weight: 700;
+}
+
+.lead {
+  margin-bottom: 12px;
+}
+
+.page p {
+  margin-bottom: 12px;
+  /* both edges flush; hyphens keep the word gaps even */
+  text-align: justify;
+  hyphens: auto;
+}
+
+.cn {
+  color: var(--red);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.page sup {
+  font-size: 11px;
+  line-height: 0;
+}
+
+/* contents: a card */
+.toc {
+  display: inline-block;
+  border: none;
+  border-radius: 14px;
+  background: var(--box);
+  padding-block: 12px;
+  padding-inline: 16px 36px;
+  font-size: 14px;
+  margin: 4px 0 16px;
+}
+
+.toc-h {
+  font-weight: 900;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+.toc ol {
+  list-style: none;
+  counter-reset: toc;
+}
+
+.toc li {
+  counter-increment: toc;
+}
+
+.toc li::before {
+  content: counter(toc) " ";
+  color: var(--link);
+  font-weight: 900;
+  margin-inline-end: 6px;
+}
+
+/* section headings sit on space, not on a rule */
+.page h2 {
+  font-family: "Archivo", sans-serif;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  padding-bottom: 2px;
+  margin: 28px 0 10px;
+}
+
+/* wikitable: a filled card; rows and columns are told apart by fill, not lines.
+   One width for all of them, so Career and Projects line up; on a phone the cells wrap. */
+.wikitable {
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--box);
+  border-radius: 14px;
+  overflow: hidden;
+  font-size: 14px;
+  margin: 4px 0 12px;
+  width: min(30rem, 100%);
+}
+
+.wikitable th,
+.wikitable td {
+  border: none;
+  padding: 6px 12px;
+  text-align: start;
+  vertical-align: top;
+}
+
+.wikitable th {
+  background: var(--box-strong);
+  font-weight: 700;
+}
+
+.external {
+  padding-inline-start: 22px;
+  margin-bottom: 12px;
+}
+
+.external a::after {
+  content: " ↗";
+  font-size: 10px;
+}
+
+.external a[href^=mailto]::after {
+  content: "";
+}
+
+.refs {
+  font-size: 13.5px;
+  padding-inline-start: 22px;
+  margin-bottom: 18px;
+}
+
+.refs li {
+  margin-bottom: 3px;
+}
+
+.up {
+  color: var(--link);
+  font-weight: 700;
+  margin-inline-end: 2px;
+}
+
+/* footer: a filled card at the foot of the paper */
+.page-foot {
+  width: min(30rem, 100%); /* as wide as the tables above */
+  margin: 8px 0 0;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--box);
+  font-size: 12.5px;
+  color: var(--mut);
+}
+
+.page-foot p {
+  margin-bottom: 4px;
+}
+
+/* responsive */
+@media (max-width: 720px) {
+  .infobox,
+  .versions {
+    float: none;
+    width: 100%;
+    margin-inline-start: 0;
+  }
+  .page {
+    padding: 16px 14px 20px;
+  }
+  .page h1 {
+    font-size: 32px;
+  }
+}
+/* LABEL: site-feel. The feel of version 7 (git bb4cfa6): its overshoot curve, a small shrink under
+   a mouse, a harder one under a press, and things sliding in. Vibration is in site.js. */
+:root {
+  --spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:root body :is(button, .langbar a) {
+    display: inline-block;
+    transition: transform 0.3s var(--spring), border-radius 0.3s var(--spring), background-color 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* backwards fill: no transform stays behind, so fixed children still pin to the screen */
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  html:root body :is(button, .langbar a):hover {
+    transform: scale(0.97);
+    border-radius: 20px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:root body :is(button, .langbar a):active {
+    transform: scale(0.93);
+    transition-duration: 0.1s;
+  }
+  a:active,
+  .app-panel label:active {
+    opacity: 0.6;
+  }
+  .chrome {
+    animation: slide-down 0.5s var(--spring) backwards;
+  }
+  html:root body .app-panel {
+    animation: slide-down 0.3s var(--spring) backwards;
+  }
+}
+@keyframes slide-down {
+  from {
+    translate: 0 -16px;
+    opacity: 0;
+  }
+}
+@keyframes slide-up {
+  from {
+    translate: 0 16px;
+    opacity: 0;
+  }
+}
+/* LABEL: card-pop. The popped copy of a card and the dim behind it (site.js) */
+.pop-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(0, 0, 0, 0.75);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pop {
+  position: fixed;
+  z-index: 201;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  border-radius: 14px;
+  background: var(--box);
+  color: var(--ink);
+  cursor: default;
+}
+
+/* the copy keeps the page's text size; opening it shows the .more parts (LABEL: card-more) */
+.pop > * > * {
+  float: none !important;
+  margin: 0 !important;
+  animation: none !important;
+}
+
+.more {
+  display: none !important;
+}
+
+.pop.big tr.more {
+  display: table-row !important;
+}
+
+.pop.big th.more,
+.pop.big td.more {
+  display: table-cell !important;
+  color: var(--mut);
+}
+
+.pop.big th.more {
+  color: var(--ink);
+}
+
+/* written text: it wraps to the card's width and never widens it */
+.pop.big caption.more {
+  display: table-caption !important;
+  caption-side: bottom;
+  padding: 10px 12px 14px;
+  text-align: start;
+}
+
+/* Appearance panel */
+.appearance {
+  position: relative;
+}
+/* the same look as the language link beside it */
+.app-btn {
+  border: none;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  cursor: pointer;
+}
+.app-btn:hover {
+  text-decoration: underline;
+}
+.app-btn:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+/* drops from the button, which sits at the top of the card */
+.app-panel {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + 6px);
+  z-index: 100;
+  width: min(200px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  background: var(--box-strong);
+  border: none;
+  border-radius: 14px;
+  padding: 12px 14px 6px;
+  font-weight: 400;
+  text-align: start;
+  font-size: 13px;
+}
+.app-panel fieldset {
+  border: none;
+  margin-bottom: 10px;
+}
+.app-panel legend {
+  font-weight: 700;
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+.app-panel label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 3px 0;
+}
+/* radios: a flat disc; the chosen one is green with a white tick */
+.app-panel input {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--paper);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.app-panel input::after {
+  content: '';
+  width: 10px;
+  height: 8px;
+  background: var(--on-accent);
+  clip-path: polygon(0 52%, 14% 36%, 38% 59%, 86% 0, 100% 15%, 39% 90%);
+  transform: scale(0);
+}
+.app-panel input:checked {
+  background: var(--link);
+}
+.app-panel input:checked::after {
+  transform: scale(1);
+}
+.app-panel input:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app-panel input::after {
+    transition: transform 0.3s var(--spring);
+  }
+}
+
+/* footer, and left-to-right cells on the Arabic page */
+/* Only per-language rules live here; the shared article skin is in styles.scss */
+.page-foot p {
+  margin: 0;
+  font-size: 12px;
+}
+.wikitable td[dir='ltr'] {
+  text-align: left;
+}
+
+.app-panel[hidden] {
+  display: none;
+}
