@@ -59,11 +59,21 @@ function haptics() {
   return () => document.removeEventListener('click', tick, true);
 }
 
-// LABEL: card-pop. A mouse resting on any card pops it up the way TV teca opens one: the
-// contents fade out, the plain card grows (teca's 450 ms curve), then the contents fade in at the
-// same text size with more in them (LABEL: card-more, the .more parts), and the page dims. Moving off runs it backwards. Mouse only; touch is unchanged.
-const CARDS = '.infobox, .wikitable';
-const DWELL = 500; // ms the mouse must stay on a card to open it, or off it to close it
+// LABEL: card-pop. A mouse on any card pops it up the way TV teca opens one: the contents fade
+// out, the plain card grows, the contents fade in at the same text size with more in them (LABEL:
+// card-more, the .more parts), and the page dims. Mouse only; touch is unchanged.
+//
+// There is no separate wait. The whole opening runs on an exponential curve, so hardly anything
+// shows at first and most of it arrives at the end; closing runs the same way. Turning back
+// cancels at once: leave while it opens and it is gone, return while it closes and it is open.
+//
+// Selecting text is never interrupted: nothing opens or closes while the button is held, a card
+// with a selection in it stays out until a click elsewhere, and a half open card lets the mouse
+// through to the page.
+const CARDS = '.page :is(.infobox, .wikitable)';
+const LENGTH = 900; // ms, opening or closing
+const RAMP = 'cubic-bezier(0.7, 0, 0.84, 0)';
+const GROWS = 0.6; // share of LENGTH after which the growth shows; from then the page holds still
 
 const box = (r) => ({
   left: `${r.left}px`,
@@ -72,55 +82,38 @@ const box = (r) => ({
   height: `${r.height}px`
 });
 
-const run = (el, frames, duration, easing = 'ease') => {
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  return el.animate(frames, { duration: still ? 0 : duration, easing, fill: 'forwards' }).finished;
-};
-
 function cardPop() {
-  let pop = null;
-  let timer = 0;
-  let waiting = null;
-  let leaving = 0;
+  let pop = null; // { el, shade, from, to, closing: [animations] while closing }
+  let hold = 0;
 
-  const stay = () => {
-    clearTimeout(leaving);
-    leaving = 0;
-  };
-
-  // fade out, grow or shrink, fade in
-  async function morph(p, from, to, big, dim) {
-    const body = p.el.firstElementChild;
-    run(p.shade, [{ opacity: dim }], 450);
-    await run(body, [{ opacity: 0 }], 100);
-    p.show(big);
-    await run(p.el, [box(from), box(to)], 450, 'cubic-bezier(.2,.7,.2,1)');
-    await run(body, [{ opacity: 1 }], 150);
+  // one run of the sequence; opening goes 0 to 1, closing 1 to 0, both on the same curve
+  function run(p, opening) {
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timing = { duration: LENGTH, easing: still ? 'steps(1, end)' : RAMP, fill: 'forwards' };
+    const play = (el, frames) => {
+      const at = (f) => ({ ...f, offset: opening ? f.offset : 1 - f.offset });
+      return el.animate((opening ? frames : [...frames].reverse()).map(at), timing);
+    };
+    const [small, big] = p.el.children;
+    return [
+      play(p.shade, [{ opacity: 0, offset: 0 }, { opacity: 1, offset: 1 }]),
+      play(small, [{ opacity: 1, offset: 0 }, { opacity: 0, offset: 0.15 }, { opacity: 0, offset: 1 }]),
+      play(p.el, [
+        { ...box(p.from), offset: 0 },
+        { ...box(p.from), offset: 0.15 },
+        { ...box(p.to), offset: 0.8 },
+        { ...box(p.to), offset: 1 }
+      ]),
+      play(big, [{ opacity: 0, offset: 0 }, { opacity: 0, offset: 0.8 }, { opacity: 1, offset: 1 }])
+    ];
   }
 
   function drop() {
-    clearTimeout(timer);
-    stay();
-    waiting = null;
-    if (pop) document.documentElement.style.overflow = ''; // scroll is back
+    clearTimeout(hold);
+    document.documentElement.style.overflow = ''; // scroll is back
     pop?.el.remove();
     pop?.shade.remove();
     pop = null;
-  }
-
-  function down() {
-    clearTimeout(timer);
-    stay();
-    waiting = null;
-    const p = pop;
-    if (!p || p.closing) return;
-    p.closing = true;
-    // the dim fades away from where the wait left it, not from full dark again
-    p.shade.style.background = getComputedStyle(p.shade).backgroundColor;
-    p.el.style.pointerEvents = 'none';
-    morph(p, p.to, p.from, false, 0)
-      .catch(() => {})
-      .finally(() => pop === p && drop());
   }
 
   function up(card) {
@@ -128,28 +121,31 @@ function cardPop() {
     const from = card.getBoundingClientRect();
     const z = from.width / card.offsetWidth; // the Appearance text size zooms the page
     const vw = document.documentElement.clientWidth;
+
     const shade = document.createElement('div');
     shade.className = 'pop-shade';
     const el = document.createElement('div');
     el.className = 'pop';
-    const body = document.createElement('div');
-    const copy = card.cloneNode(true);
-    copy.style.zoom = z;
-    body.append(copy);
-    el.append(body);
-    // opened: as wide as its words need, up to a readable limit
-    const cap = Math.min(1020, vw - 32) / z;
-    const show = (big) => {
-      el.classList.toggle('big', big);
-      copy.style.width = big ? 'max-content' : `${card.offsetWidth}px`;
-      copy.style.maxWidth = big ? `${cap}px` : 'none';
+    // two copies: the card as it is, and the fuller one it turns into
+    const layer = (name, width, maxWidth) => {
+      const wrap = document.createElement('div');
+      wrap.className = name;
+      const copy = card.cloneNode(true);
+      Object.assign(copy.style, { zoom: z, width, maxWidth });
+      wrap.append(copy);
+      el.append(wrap);
+      return copy;
     };
-    show(true);
-    document.body.append(el);
-    const open = copy.getBoundingClientRect();
-    const width = Math.max(open.width, from.width);
-    const height = Math.min(Math.max(open.height, from.height), innerHeight - 32);
-    show(false);
+    layer('pop-small', `${card.offsetWidth}px`, 'none');
+    // as wide as its words need, up to a readable limit
+    const full = layer('pop-big', 'max-content', `${Math.min(1020, vw - 32) / z}px`);
+    Object.assign(el.style, box(from));
+    el.addEventListener('click', (e) => e.target.closest('a') && drop());
+    document.body.append(shade, el);
+
+    const size = full.getBoundingClientRect();
+    const width = Math.max(size.width, from.width);
+    const height = Math.min(Math.max(size.height, from.height), innerHeight - 32);
     // grown around the card itself, so the mouse stays on it; kept on screen
     const clamp = (x, max) => Math.max(16, Math.min(x, max - 16));
     const to = {
@@ -158,47 +154,56 @@ function cardPop() {
       left: clamp(from.left - (width - from.width) / 2, vw - width),
       top: clamp(from.top - (height - from.height) / 2, innerHeight - height)
     };
-    Object.assign(el.style, box(from));
-    el.addEventListener('click', drop); // links in the copy work by themselves
-    // no page scroll from the first frame of opening to the last of closing
-    document.documentElement.style.overflow = 'hidden';
-    document.body.append(shade, el);
-    pop = { el, shade, from, to, show };
-    morph(pop, from, to, true, 1).catch(() => {});
+    const p = (pop = { el, shade, from, to, closing: null });
+    run(p, true)[0].finished.then(() => el.classList.add('open'), () => {});
+    // until the growth shows, the wheel still scrolls (and that cancels)
+    hold = setTimeout(() => (document.documentElement.style.overflow = 'hidden'), LENGTH * GROWS);
+  }
+
+  function leave() {
+    const p = pop;
+    if (!p || p.closing) return;
+    if (!p.el.classList.contains('open')) return drop(); // turned back while opening
+    p.closing = run(p, false);
+    p.closing[0].finished.then(() => pop === p && drop(), () => {});
+  }
+
+  function stay() {
+    pop.closing?.forEach((a) => a.cancel()); // back to fully open, at once
+    pop.closing = null;
+  }
+
+  const selectedIn = (node) => {
+    const s = getSelection();
+    return !s.isCollapsed && node.contains(s.anchorNode);
+  };
+
+  function press(e) {
+    if (pop && (!pop.el.classList.contains('open') || !pop.el.contains(e.target))) drop();
   }
 
   function move(e) {
-    if (e.pointerType !== 'mouse') return;
-    if (pop && !pop.closing) {
-      // closes after the mouse has been off both the grown card and the card it came from
+    if (e.pointerType !== 'mouse' || e.buttons) return; // a drag, most likely selecting
+    const card = e.target instanceof Element ? e.target.closest(CARDS) : null;
+    if (pop) {
+      // the hit area is what can be seen, plus the card it came from
       const inside = (r) =>
         e.clientX >= r.left &&
         e.clientX <= r.left + r.width &&
         e.clientY >= r.top &&
         e.clientY <= r.top + r.height;
-      if (inside(pop.to) || inside(pop.from)) stay();
-      else leaving ||= setTimeout(down, DWELL);
-      return;
+      const held = inside(pop.el.getBoundingClientRect()) || inside(pop.from);
+      if (held || selectedIn(pop.el)) return stay();
+      leave();
     }
-    const card = e.target instanceof Element ? e.target.closest(CARDS) : null;
-    if (card === waiting) return;
-    clearTimeout(timer);
-    waiting = card;
-    if (card) timer = setTimeout(() => up(card), DWELL);
+    if (card && !selectedIn(card) && (!pop || pop.closing)) up(card);
   }
 
-  const key = (e) => e.key === 'Escape' && down();
-  const on = [
-    ['pointermove', move],
-    ['scroll', down],
-    ['keydown', key],
-    ['popstate', drop]
-  ];
-  on.forEach(([n, f]) => window.addEventListener(n, f, { passive: true }));
-  return () => {
-    on.forEach(([n, f]) => window.removeEventListener(n, f));
-    drop();
-  };
+  addEventListener('pointermove', move, { passive: true });
+  addEventListener('pointerdown', press);
+  addEventListener('scroll', drop, { passive: true });
+  addEventListener('keydown', (e) => e.key === 'Escape' && drop());
+  addEventListener('popstate', drop);
 }
 
 document.addEventListener('DOMContentLoaded', () => {

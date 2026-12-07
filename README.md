@@ -21,7 +21,7 @@ Needs only Python 3. Edit a file in `site/` and reload.
 
 - `site/index.html`, `site/ar.html` - the two pages. All the words are here; change both
 - `site/site.css` - every style. Light is the default; the Appearance panel sets `data-theme` and `data-font` on `<html>`. Written with logical properties, so the Arabic page mirrors by itself
-- `site/site.js` - saved appearance settings, the Appearance panel, a short vibration on controls, and the card pop: a mouse resting on a card fades it out, grows it, fades in the fuller version, dims the page and holds scrolling still
+- `site/site.js` - saved appearance settings, the Appearance panel, a short vibration on controls, and the card pop: a mouse on a card fades it out, grows it, fades in the fuller version and dims the page, all on an exponential curve so it starts almost unseen; turning back cancels at once, and the page holds still while a card is out
 - `site/history/NN/` - earlier versions of the site, served as they were
 - `site/fonts/`, `site/design/`, `site/ppltally/` - fonts, 20 design mockups, the PPL Tally App Store pages
 

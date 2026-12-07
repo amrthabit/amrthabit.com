@@ -500,6 +500,26 @@ html[data-font=large] .chrome {
   cursor: default;
 }
 
+/* two stacked copies cross over */
+.pop > * {
+  position: absolute;
+  top: 0;
+  inset-inline-start: 0;
+}
+.pop > .pop-big {
+  opacity: 0;
+}
+/* a drag that runs off an open card selects only the card, not the page behind it */
+body:has(> .pop.open) > :not(.pop) {
+  user-select: none;
+}
+/* half open, the mouse goes through to the page: selecting, links and the wheel all still work */
+.pop:not(.open) {
+  pointer-events: none;
+}
+.pop.open > .pop-small {
+  visibility: hidden;
+}
 /* the copy keeps the page's text size; opening it shows the .more parts (LABEL: card-more) */
 .pop > * > * {
   float: none !important;
@@ -511,22 +531,22 @@ html[data-font=large] .chrome {
   display: none !important;
 }
 
-.pop.big tr.more {
+.pop-big tr.more {
   display: table-row !important;
 }
 
-.pop.big th.more,
-.pop.big td.more {
+.pop-big th.more,
+.pop-big td.more {
   display: table-cell !important;
   color: var(--mut);
 }
 
-.pop.big th.more {
+.pop-big th.more {
   color: var(--ink);
 }
 
 /* written text: it wraps to the card's width and never widens it */
-.pop.big caption.more {
+.pop-big caption.more {
   display: table-caption !important;
   caption-side: bottom;
   padding: 10px 12px 14px;
@@ -633,28 +653,4 @@ html[data-font=large] .chrome {
 
 .app-panel[hidden] {
   display: none;
-}
-
-/* LABEL: card-pop. The wait made visible: while the mouse rests on a card its words turn green;
-   once it has left an open one, the words behind it do. The dim thins at the same time, or that
-   green could not be seen. The curve is exponential, so hardly anything shows at first and most
-   of it arrives at the end. 500ms is DWELL in site.js. */
-@media (hover: hover) and (pointer: fine) {
-  .page :is(.infobox, .wikitable):hover :is(th, td, a, .ib-title),
-  body:has(> .pop.big:not(:hover)) .page :is(h1, h2, p, th, td, a, button, span, .ib-title) {
-    animation: dwell 500ms cubic-bezier(0.7, 0, 0.84, 0) forwards;
-  }
-  .pop-shade:has(+ .pop.big:not(:hover)) {
-    animation: thin 500ms cubic-bezier(0.7, 0, 0.84, 0) forwards;
-  }
-}
-@keyframes dwell {
-  to {
-    color: var(--link);
-  }
-}
-@keyframes thin {
-  to {
-    background-color: rgb(0 0 0 / 0.2);
-  }
 }
