@@ -66,14 +66,22 @@ function haptics() {
 // There is no separate wait. The whole opening runs on an exponential curve, so hardly anything
 // shows at first and most of it arrives at the end; closing runs the same way. Turning back
 // cancels at once: leave while it opens and it is gone, return while it closes and it is open.
-// A click does not wait: whatever is left of the opening plays out in CLICKED ms.
+// A click does not wait: from wherever it is, the card goes to open in CLICKED ms.
 //
 // Selecting text is never interrupted: nothing opens or closes while the button is held, a card
 // with a selection in it stays out until a click elsewhere, and a half open card lets the mouse
 // through to the page.
 const CARDS = '.page :is(.infobox, .wikitable)';
 const LENGTH = 900; // ms, opening or closing
-const CLICKED = 30; // ms to finish opening once the card is clicked
+const CLICKED = 80; // ms to finish opening once the card is clicked
+// the click's curve: the logistic 1 / (1 + e^-x) (a softmax of two), stretched to run 0 to 1,
+// so it speeds up, is fastest halfway and slows down again; STEEP sets how sharply
+const STEEP = 10;
+const logistic = (x) => 1 / (1 + Math.exp(-x));
+const SMOOTH = `linear(${Array.from({ length: 21 }, (_, i) => {
+  const low = logistic(-STEEP / 2);
+  return ((logistic(STEEP * (i / 20 - 0.5)) - low) / (1 - 2 * low)).toFixed(4);
+})})`;
 const RAMP = 'cubic-bezier(0.7, 0, 0.84, 0)';
 const GROWS = 0.6; // share of LENGTH after which the growth shows; from then the page holds still
 
@@ -196,10 +204,26 @@ function cardPop() {
     const card = e.target.closest(CARDS);
     if (!card || e.target.closest('a') || selectedIn(card)) return drop();
     if (pop?.card !== card) up(card);
-    for (const a of pop.opening) {
-      a.updatePlaybackRate((LENGTH - a.currentTime) / CLICKED || 1);
-      a.play();
+    finish(pop);
+  }
+
+  // from wherever the opening has got to, straight to open
+  function finish(p) {
+    for (const a of p.opening) {
+      a.commitStyles();
+      a.cancel();
     }
+    const [small, big] = p.el.children;
+    const ends = [
+      [p.shade, { opacity: 1 }],
+      [small, { opacity: 0 }],
+      [p.el, box(p.to)],
+      [big, { opacity: 1 }]
+    ];
+    const timing = { duration: CLICKED, easing: SMOOTH, fill: 'forwards' };
+    p.opening = ends.map(([el, end]) => el.animate([end], timing));
+    p.opening[0].finished.then(() => p.el.classList.add('open'), () => {});
+    document.documentElement.style.overflow = 'hidden';
   }
 
   function move(e) {
