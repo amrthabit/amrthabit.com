@@ -63,7 +63,7 @@ function haptics() {
 // contents fade out, the plain card grows (teca's 450 ms curve), then the contents fade in at the
 // same text size with more in them (LABEL: card-more, the .more parts), and the page dims. Moving off runs it backwards. Mouse only; touch is unchanged.
 const CARDS = '.infobox, .wikitable';
-const DWELL = 250; // ms the mouse must stay on a card to open it, or off it to close it
+const DWELL = 500; // ms the mouse must stay on a card to open it, or off it to close it
 
 const box = (r) => ({
   left: `${r.left}px`,

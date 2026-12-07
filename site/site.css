@@ -636,20 +636,37 @@ html[data-font=large] .chrome {
 }
 
 /* LABEL: card-pop. The wait made visible: while the mouse rests on a card, or has left an open
-   one, a little green seeps in and snaps stronger at the end. 250ms is DWELL in site.js. */
+   one, a little green seeps into the whole card, header too, then snaps stronger and holds for
+   the last fifth. 500ms is DWELL in site.js. */
 @media (hover: hover) and (pointer: fine) {
   .page :is(.infobox, .wikitable):hover {
-    animation: dwell 250ms ease-in forwards;
+    animation: dwell 500ms linear forwards;
+  }
+  .page :is(.infobox, .wikitable):hover :is(thead th, .ib-title) {
+    animation: dwell-head 500ms linear forwards;
   }
   .pop.big:not(:hover) > * > * {
-    animation: dwell 250ms ease-in forwards !important;
+    animation: dwell 500ms linear forwards !important;
+  }
+  .pop.big:not(:hover) :is(thead th, .ib-title) {
+    animation: dwell-head 500ms linear forwards;
   }
 }
 @keyframes dwell {
-  85% {
-    background-color: color-mix(in srgb, var(--link) 8%, var(--box));
+  79.9% {
+    background-color: color-mix(in srgb, var(--link) 9%, var(--box));
   }
+  80%,
   to {
-    background-color: color-mix(in srgb, var(--link) 22%, var(--box));
+    background-color: color-mix(in srgb, var(--link) 28%, var(--box));
+  }
+}
+@keyframes dwell-head {
+  79.9% {
+    background-color: color-mix(in srgb, var(--link) 9%, var(--box-strong));
+  }
+  80%,
+  to {
+    background-color: color-mix(in srgb, var(--link) 40%, var(--box-strong));
   }
 }
