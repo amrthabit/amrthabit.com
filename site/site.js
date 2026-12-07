@@ -63,6 +63,7 @@ function haptics() {
 // contents fade out, the plain card grows (teca's 450 ms curve), then the contents fade in at the
 // same text size with more in them (LABEL: card-more, the .more parts), and the page dims. Moving off runs it backwards. Mouse only; touch is unchanged.
 const CARDS = '.infobox, .wikitable';
+const DWELL = 250; // ms the mouse must stay on a card to open it, or off it to close it
 
 const box = (r) => ({
   left: `${r.left}px`,
@@ -80,6 +81,12 @@ function cardPop() {
   let pop = null;
   let timer = 0;
   let waiting = null;
+  let leaving = 0;
+
+  const stay = () => {
+    clearTimeout(leaving);
+    leaving = 0;
+  };
 
   // fade out, grow or shrink, fade in
   async function morph(p, from, to, big, dim) {
@@ -93,6 +100,7 @@ function cardPop() {
 
   function drop() {
     clearTimeout(timer);
+    stay();
     waiting = null;
     if (pop) document.documentElement.style.overflow = ''; // scroll is back
     pop?.el.remove();
@@ -102,6 +110,7 @@ function cardPop() {
 
   function down() {
     clearTimeout(timer);
+    stay();
     waiting = null;
     const p = pop;
     if (!p || p.closing) return;
@@ -159,20 +168,21 @@ function cardPop() {
   function move(e) {
     if (e.pointerType !== 'mouse') return;
     if (pop && !pop.closing) {
-      // gone once the mouse is off both the grown card and the card it came from
+      // closes after the mouse has been off both the grown card and the card it came from
       const inside = (r) =>
         e.clientX >= r.left &&
         e.clientX <= r.left + r.width &&
         e.clientY >= r.top &&
         e.clientY <= r.top + r.height;
-      if (!inside(pop.to) && !inside(pop.from)) down();
+      if (inside(pop.to) || inside(pop.from)) stay();
+      else leaving ||= setTimeout(down, DWELL);
       return;
     }
     const card = e.target instanceof Element ? e.target.closest(CARDS) : null;
     if (card === waiting) return;
     clearTimeout(timer);
     waiting = card;
-    if (card) timer = setTimeout(() => up(card), 250);
+    if (card) timer = setTimeout(() => up(card), DWELL);
   }
 
   const key = (e) => e.key === 'Escape' && down();
