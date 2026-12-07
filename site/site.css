@@ -402,6 +402,7 @@ html[data-font=large] .chrome {
 
 /* footer: a filled card at the foot of the paper */
 .page-foot {
+  width: min(30rem, 100%); /* as wide as the tables above */
   margin: 8px 0 0;
   padding: 14px 18px;
   border-radius: 14px;
