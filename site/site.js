@@ -1,6 +1,57 @@
+// amrthabit.com: the whole behaviour of both pages. Loaded in <head>, so saved settings apply
+// before the first paint; the rest waits for the page to exist.
+
+// Appearance: theme and text size. Light unless the visitor picks otherwise.
+const DEFAULTS = { theme: 'light', font: 'standard' };
+const settings = { ...DEFAULTS };
+try {
+  const saved = JSON.parse(localStorage.getItem('appearance') || '{}');
+  for (const k in DEFAULTS) if (saved[k] && saved[k] !== 'auto') settings[k] = saved[k];
+} catch {
+  // private browsing or a damaged value: the defaults
+}
+
+function apply() {
+  const data = document.documentElement.dataset;
+  for (const k in DEFAULTS) {
+    if (settings[k] === DEFAULTS[k]) delete data[k];
+    else data[k] = settings[k];
+  }
+  // the browser's own colour follows the theme
+  const dark =
+    settings.theme === 'dark' ||
+    (settings.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#101418' : '#ffffff');
+}
+apply();
+
+function appearance() {
+  const button = document.querySelector('.app-btn');
+  const panel = document.querySelector('.app-panel');
+  const open = (yes) => {
+    panel.hidden = !yes;
+    button.setAttribute('aria-expanded', yes);
+  };
+  for (const radio of panel.querySelectorAll('input')) {
+    radio.checked = settings[radio.name] === radio.value;
+    radio.addEventListener('change', () => {
+      settings[radio.name] = radio.value;
+      apply();
+      try {
+        localStorage.setItem('appearance', JSON.stringify(settings));
+      } catch {
+        // private browsing: the choice lasts for this page only
+      }
+    });
+  }
+  button.addEventListener('click', () => open(panel.hidden));
+  addEventListener('click', (e) => e.target.closest('.appearance') || open(false));
+  addEventListener('keydown', (e) => e.key === 'Escape' && open(false));
+}
+
 // LABEL: site-feel. A short tick under the finger on every control, as version 7 vibrated on its
 // form. Browsers without navigator.vibrate (all of iOS) just do nothing.
-export function haptics() {
+function haptics() {
   const tick = (e) => {
     if (e.target instanceof Element && e.target.closest('button, a, label')) navigator.vibrate?.(8);
   };
@@ -25,7 +76,7 @@ const run = (el, frames, duration, easing = 'ease') => {
   return el.animate(frames, { duration: still ? 0 : duration, easing, fill: 'forwards' }).finished;
 };
 
-export function cardPop() {
+function cardPop() {
   let pop = null;
   let timer = 0;
   let waiting = null;
@@ -137,3 +188,9 @@ export function cardPop() {
     drop();
   };
 }
+
+document.addEventListener('DOMContentLoaded', () => {
+  appearance();
+  haptics();
+  cardPop();
+});
