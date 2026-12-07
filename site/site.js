@@ -63,9 +63,10 @@ function haptics() {
 // out, the plain card grows, the contents fade in at the same text size with more in them (LABEL:
 // card-more, the .more parts), and the page dims. Mouse only; touch is unchanged.
 //
-// There is no separate wait. The whole opening runs on an exponential curve, so hardly anything
-// shows at first and most of it arrives at the end; closing is the opposite, quick off the mark
-// and soft at the end. Turning back cancels at once: leave while it opens and it is gone, return while it closes and it is open.
+// Opening and closing share one curve: quick off the mark, soft at the end. Turning back
+// cancels at once: leave while it opens and it is gone, return while it closes and it is open.
+// Until it is open only the card it came from holds it, or a mouse passing by would be caught
+// inside the growing box.
 // A click does not wait: from wherever it is, a click on the card opens it, and a click outside
 // closes it, in CLICKED ms.
 //
@@ -73,24 +74,14 @@ function haptics() {
 // with a selection in it stays out until a click elsewhere, and a half open card lets the mouse
 // through to the page.
 const CARDS = '.page :is(.infobox, .wikitable)';
-const LENGTH = 900; // ms to open on hover
+const LENGTH = 500; // ms to open on hover, or to close once the mouse has left
 const CLICKED = 200; // ms for a click: to finish opening, or to close from a click outside
-// the click's curve: the logistic 1 / (1 + e^-x) (a softmax of two), stretched to run 0 to 1,
-// so it speeds up, is fastest halfway and slows down again; STEEP sets how sharply
-const STEEP = 6;
-const logistic = (x) => 1 / (1 + Math.exp(-x));
-// closing, by mouse or click: a big attack and a soft landing, 1 - e^-x stretched to run 0 to 1
+// the curve: a big attack and a soft landing, 1 - e^-x stretched to run 0 to 1
 const ATTACK = 5; // higher jumps harder
-const LEAVING = 500; // ms to close once the mouse has left
-const FALL = `linear(${Array.from({ length: 21 }, (_, i) =>
+const CURVE = `linear(${Array.from({ length: 21 }, (_, i) =>
   ((1 - Math.exp((-ATTACK * i) / 20)) / (1 - Math.exp(-ATTACK))).toFixed(4)
 )})`;
-const SMOOTH = `linear(${Array.from({ length: 21 }, (_, i) => {
-  const low = logistic(-STEEP / 2);
-  return ((logistic(STEEP * (i / 20 - 0.5)) - low) / (1 - 2 * low)).toFixed(4);
-})})`;
-const RAMP = 'cubic-bezier(0.7, 0, 0.84, 0)';
-const GROWS = 0.6; // share of LENGTH after which the growth shows; from then the page holds still
+const HOLDS = 0.6; // share of LENGTH after which the page stops scrolling
 
 const box = (r) => ({
   left: `${r.left}px`,
@@ -103,10 +94,10 @@ function cardPop() {
   let pop = null; // { el, shade, from, to, closing: [animations] while closing }
   let hold = 0;
 
-  // one run of the sequence; opening goes 0 to 1, closing 1 to 0, both on the same curve
+  // one run of the sequence; opening goes 0 to 1, closing 1 to 0
   function run(p, opening) {
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const timing = { duration: opening ? LENGTH : LEAVING, easing: still ? 'steps(1, end)' : opening ? RAMP : FALL, fill: 'forwards' };
+    const timing = { duration: LENGTH, easing: still ? 'steps(1, end)' : CURVE, fill: 'forwards' };
     const play = (el, frames) => {
       const at = (f) => ({ ...f, offset: opening ? f.offset : 1 - f.offset });
       return el.animate((opening ? frames : [...frames].reverse()).map(at), timing);
@@ -174,8 +165,8 @@ function cardPop() {
     const p = (pop = { el, shade, from, to, card, closing: null });
     p.opening = run(p, true);
     p.opening[0].finished.then(() => el.classList.add('open'), () => {});
-    // until the growth shows, the wheel still scrolls (and that cancels)
-    hold = setTimeout(() => (document.documentElement.style.overflow = 'hidden'), LENGTH * GROWS);
+    // early on the wheel still scrolls the page (and that cancels)
+    hold = setTimeout(() => (document.documentElement.style.overflow = 'hidden'), LENGTH * HOLDS);
   }
 
   function leave() {
@@ -224,7 +215,7 @@ function cardPop() {
       [big, { opacity: opening ? 1 : 0 }]
     ];
     // one keyframe each: it starts from what is on screen
-    const timing = { duration: CLICKED, easing: opening ? SMOOTH : FALL, fill: 'forwards' };
+    const timing = { duration: CLICKED, easing: CURVE, fill: 'forwards' };
     const runs = ends.map(([el, end]) => el.animate([end], timing));
     p.dismissed = !opening;
     p.el.classList.toggle('open', false);
@@ -248,7 +239,9 @@ function cardPop() {
         e.clientX <= r.left + r.width &&
         e.clientY >= r.top &&
         e.clientY <= r.top + r.height;
-      const held = inside(pop.el.getBoundingClientRect()) || inside(pop.from);
+      // the card it came from; once open, also everything that can be seen
+      const open = pop.el.classList.contains('open');
+      const held = inside(pop.from) || (open && inside(pop.el.getBoundingClientRect()));
       if (held || selectedIn(pop.el)) return stay();
       leave();
     }
