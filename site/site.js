@@ -73,10 +73,10 @@ function haptics() {
 // through to the page.
 const CARDS = '.page :is(.infobox, .wikitable)';
 const LENGTH = 900; // ms, opening or closing
-const CLICKED = 400; // ms to finish opening once the card is clicked
+const CLICKED = 700; // ms to finish opening once the card is clicked
 // the click's curve: the logistic 1 / (1 + e^-x) (a softmax of two), stretched to run 0 to 1,
 // so it speeds up, is fastest halfway and slows down again; STEEP sets how sharply
-const STEEP = 10;
+const STEEP = 6;
 const logistic = (x) => 1 / (1 + Math.exp(-x));
 const SMOOTH = `linear(${Array.from({ length: 21 }, (_, i) => {
   const low = logistic(-STEEP / 2);
