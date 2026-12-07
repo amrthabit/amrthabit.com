@@ -635,44 +635,36 @@ html[data-font=large] .chrome {
   display: none;
 }
 
-/* LABEL: card-pop. The wait made visible: while the mouse rests on a card a little green seeps
-   into the whole card, header too, then snaps stronger and holds for the last fifth; leaving an
-   open one does the same to the area around it. 500ms is DWELL in site.js. */
+/* LABEL: card-pop. The wait made visible: while the mouse rests on a card the whole card, header
+   too, turns green; leaving an open one does the same to the area around it. The curve is
+   exponential, so hardly anything shows at first and most of it arrives at the end.
+   500ms is DWELL in site.js. */
+:root {
+  --ramp: cubic-bezier(0.7, 0, 0.84, 0);
+}
 @media (hover: hover) and (pointer: fine) {
   .page :is(.infobox, .wikitable):hover {
-    animation: dwell 500ms linear forwards;
+    animation: dwell 500ms var(--ramp) forwards;
   }
   .page :is(.infobox, .wikitable):hover :is(thead th, .ib-title) {
-    animation: dwell-head 500ms linear forwards;
+    animation: dwell-head 500ms var(--ramp) forwards;
   }
   /* on the way out it is the dimmed area, where the mouse now is, that fills and snaps */
   .pop-shade:has(+ .pop.big:not(:hover)) {
-    animation: dwell-out 500ms linear forwards;
+    animation: dwell-out 500ms var(--ramp) forwards;
   }
 }
 @keyframes dwell {
-  79.9% {
-    background-color: color-mix(in srgb, var(--link) 9%, var(--box));
-  }
-  80%,
   to {
     background-color: color-mix(in srgb, var(--link) 28%, var(--box));
   }
 }
 @keyframes dwell-head {
-  79.9% {
-    background-color: color-mix(in srgb, var(--link) 9%, var(--box-strong));
-  }
-  80%,
   to {
     background-color: color-mix(in srgb, var(--link) 40%, var(--box-strong));
   }
 }
 @keyframes dwell-out {
-  79.9% {
-    background-color: rgb(8 40 18 / 0.75);
-  }
-  80%,
   to {
     background-color: rgb(31 138 60 / 0.65);
   }
