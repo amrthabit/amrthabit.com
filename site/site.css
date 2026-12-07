@@ -634,3 +634,22 @@ html[data-font=large] .chrome {
 .app-panel[hidden] {
   display: none;
 }
+
+/* LABEL: card-pop. The wait made visible: while the mouse rests on a card, or has left an open
+   one, a little green seeps in and snaps stronger at the end. 250ms is DWELL in site.js. */
+@media (hover: hover) and (pointer: fine) {
+  .page :is(.infobox, .wikitable):hover {
+    animation: dwell 250ms ease-in forwards;
+  }
+  .pop.big:not(:hover) > * > * {
+    animation: dwell 250ms ease-in forwards !important;
+  }
+}
+@keyframes dwell {
+  85% {
+    background-color: color-mix(in srgb, var(--link) 8%, var(--box));
+  }
+  to {
+    background-color: color-mix(in srgb, var(--link) 22%, var(--box));
+  }
+}
