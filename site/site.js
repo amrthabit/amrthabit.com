@@ -66,14 +66,15 @@ function haptics() {
 // There is no separate wait. The whole opening runs on an exponential curve, so hardly anything
 // shows at first and most of it arrives at the end; closing runs the same way. Turning back
 // cancels at once: leave while it opens and it is gone, return while it closes and it is open.
-// A click does not wait: from wherever it is, the card goes to open in CLICKED ms.
+// A click does not wait: from wherever it is, a click on the card opens it, and a click outside
+// closes it, in CLICKED ms.
 //
 // Selecting text is never interrupted: nothing opens or closes while the button is held, a card
 // with a selection in it stays out until a click elsewhere, and a half open card lets the mouse
 // through to the page.
 const CARDS = '.page :is(.infobox, .wikitable)';
 const LENGTH = 900; // ms, opening or closing
-const CLICKED = 200; // ms to finish opening once the card is clicked
+const CLICKED = 200; // ms for a click: to finish opening, or to close from a click outside
 // the click's curve: the logistic 1 / (1 + e^-x) (a softmax of two), stretched to run 0 to 1,
 // so it speeds up, is fastest halfway and slows down again; STEEP sets how sharply
 const STEEP = 6;
@@ -191,43 +192,48 @@ function cardPop() {
 
   // a press on a half open card holds it where it is until the button says what it meant
   function press(e) {
-    if (!pop) return;
+    if (!pop || pop.dismissed) return;
     const open = pop.el.classList.contains('open');
     if (!open && pop.card.contains(e.target)) pop.opening.forEach((a) => a.pause());
-    else if (!open || !pop.el.contains(e.target)) drop();
+    else if (!open || !pop.el.contains(e.target)) glide(pop, false); // a click outside
   }
 
   // a plain click on a card (not a link, nothing selected) opens it now
   function release(e) {
     if (e.pointerType !== 'mouse' || e.button !== 0) return;
-    if (pop?.el.classList.contains('open')) return;
+    if (pop?.dismissed || pop?.el.classList.contains('open')) return;
     const card = e.target.closest(CARDS);
     if (!card || e.target.closest('a') || selectedIn(card)) return drop();
     if (pop?.card !== card) up(card);
-    finish(pop);
+    glide(pop, true);
   }
 
-  // from wherever the opening has got to, straight to open
-  function finish(p) {
-    for (const a of p.opening) {
-      a.commitStyles();
-      a.cancel();
-    }
+  // the click's move: from wherever the card has got to, straight to open or to shut
+  function glide(p, opening) {
     const [small, big] = p.el.children;
     const ends = [
-      [p.shade, { opacity: 1 }],
-      [small, { opacity: 0 }],
-      [p.el, box(p.to)],
-      [big, { opacity: 1 }]
+      [p.shade, { opacity: opening ? 1 : 0 }],
+      [small, { opacity: opening ? 0 : 1 }],
+      [p.el, box(opening ? p.to : p.from)],
+      [big, { opacity: opening ? 1 : 0 }]
     ];
+    // one keyframe each: it starts from what is on screen
     const timing = { duration: CLICKED, easing: SMOOTH, fill: 'forwards' };
-    p.opening = ends.map(([el, end]) => el.animate([end], timing));
-    p.opening[0].finished.then(() => p.el.classList.add('open'), () => {});
+    const runs = ends.map(([el, end]) => el.animate([end], timing));
+    p.dismissed = !opening;
+    p.el.classList.toggle('open', false);
+    clearTimeout(hold);
     document.documentElement.style.overflow = 'hidden';
+    const done = () => {
+      if (opening) p.el.classList.add('open');
+      else if (pop === p) drop();
+    };
+    runs[0].finished.then(done, () => {});
   }
 
   function move(e) {
     if (e.pointerType !== 'mouse' || e.buttons) return; // a drag, most likely selecting
+    if (pop?.dismissed) return; // on its way shut, let it go
     const card = e.target instanceof Element ? e.target.closest(CARDS) : null;
     if (pop) {
       // the hit area is what can be seen, plus the card it came from
