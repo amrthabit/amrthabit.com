@@ -66,12 +66,14 @@ function haptics() {
 // There is no separate wait. The whole opening runs on an exponential curve, so hardly anything
 // shows at first and most of it arrives at the end; closing runs the same way. Turning back
 // cancels at once: leave while it opens and it is gone, return while it closes and it is open.
+// A click does not wait: whatever is left of the opening plays out in CLICKED ms.
 //
 // Selecting text is never interrupted: nothing opens or closes while the button is held, a card
 // with a selection in it stays out until a click elsewhere, and a half open card lets the mouse
 // through to the page.
 const CARDS = '.page :is(.infobox, .wikitable)';
 const LENGTH = 900; // ms, opening or closing
+const CLICKED = 30; // ms to finish opening once the card is clicked
 const RAMP = 'cubic-bezier(0.7, 0, 0.84, 0)';
 const GROWS = 0.6; // share of LENGTH after which the growth shows; from then the page holds still
 
@@ -154,8 +156,9 @@ function cardPop() {
       left: clamp(from.left - (width - from.width) / 2, vw - width),
       top: clamp(from.top - (height - from.height) / 2, innerHeight - height)
     };
-    const p = (pop = { el, shade, from, to, closing: null });
-    run(p, true)[0].finished.then(() => el.classList.add('open'), () => {});
+    const p = (pop = { el, shade, from, to, card, closing: null });
+    p.opening = run(p, true);
+    p.opening[0].finished.then(() => el.classList.add('open'), () => {});
     // until the growth shows, the wheel still scrolls (and that cancels)
     hold = setTimeout(() => (document.documentElement.style.overflow = 'hidden'), LENGTH * GROWS);
   }
@@ -178,8 +181,25 @@ function cardPop() {
     return !s.isCollapsed && node.contains(s.anchorNode);
   };
 
+  // a press on a half open card holds it where it is until the button says what it meant
   function press(e) {
-    if (pop && (!pop.el.classList.contains('open') || !pop.el.contains(e.target))) drop();
+    if (!pop) return;
+    const open = pop.el.classList.contains('open');
+    if (!open && pop.card.contains(e.target)) pop.opening.forEach((a) => a.pause());
+    else if (!open || !pop.el.contains(e.target)) drop();
+  }
+
+  // a plain click on a card (not a link, nothing selected) opens it now
+  function release(e) {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    if (pop?.el.classList.contains('open')) return;
+    const card = e.target.closest(CARDS);
+    if (!card || e.target.closest('a') || selectedIn(card)) return drop();
+    if (pop?.card !== card) up(card);
+    for (const a of pop.opening) {
+      a.updatePlaybackRate((LENGTH - a.currentTime) / CLICKED || 1);
+      a.play();
+    }
   }
 
   function move(e) {
@@ -201,6 +221,7 @@ function cardPop() {
 
   addEventListener('pointermove', move, { passive: true });
   addEventListener('pointerdown', press);
+  addEventListener('pointerup', release);
   addEventListener('scroll', drop, { passive: true });
   addEventListener('keydown', (e) => e.key === 'Escape' && drop());
   addEventListener('popstate', drop);
