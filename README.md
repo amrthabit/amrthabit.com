@@ -67,9 +67,9 @@ The build is fully static:
 
 See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for a detailed breakdown of the project architecture.
 
-## License
+## Licence
 
-MIT
+[static/LICENSE.txt](static/LICENSE.txt): free for people and small organizations, no AI training, third-party files keep their own licences.
 
 ## Author
 
