@@ -1,13 +1,15 @@
 # amrthabit.com
 
-A personal website styled as a Wikipedia article about its subject, built with SvelteKit. English at `/`, Arabic (RTL) at `/ar`.
+A personal website laid out like an encyclopedia article, built with SvelteKit. English at `/`, Arabic (RTL) at `/ar`.
 
 ## Features
 
-- Wikipedia-article parody: infobox, contents box, wikitables, references, [citation needed], stub notice
-- Light by default, matches the system theme, with a Wikipedia-style Appearance panel (text size, color, width) persisted in localStorage
-- Full Arabic translation with a proper RTL document, linked via the language bar
-- JSON-LD Person schema and per-language Open Graph tags
+- Plain article layout on flat rounded cards: infobox, previous versions, career and projects tables
+- A mouse resting on a card opens it with more in it (stack versions, notes, text)
+- Light by default; the Appearance panel offers dark, automatic, text size and width
+- Earlier versions of the site served as they were, under `/history/NN/`
+- Full Arabic translation with a proper RTL document
+- JSON-LD Person schema, per-language Open Graph tags, no AI training notice
 - Fully static: every route is prerendered at build time
 
 ## Tech Stack

@@ -7,6 +7,38 @@
   padding: 0;
 }
 
+/* Arabic letters: IBM Plex Sans Arabic, the same face teca uses (web-teca src/theme.css,
+   LABEL: arabic-font). Archivo has no Arabic, so these faces take only the Arabic blocks and
+   Latin keeps Archivo. SIL OFL 1.1. */
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/IBMPlexSansArabic-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/IBMPlexSansArabic-Medium.ttf') format('truetype');
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/IBMPlexSansArabic-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Archivo';
+  src: url('/fonts/IBMPlexSansArabic-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
 /* Archivo, the ios-tally (PPL Tally) face. SIL OFL; licence in static/fonts/ARCHIVO-OFL.txt.
    Served from our own origin, so no third-party font request. */
 @font-face {
@@ -45,8 +77,8 @@
    Depth comes from the fill steps only (page, paper card, inner card, strong card).
    Dark is the ios-tally look. Light is the same language on white; its link green is darkened
    so text on white passes contrast.
-   No data-theme attribute = automatic (follow the system, light when no preference).
-   data-theme="light" / "dark" (set by the Appearance panel) overrides the system. */
+   No data-theme attribute = light, the default. The Appearance panel sets data-theme="dark",
+   or "system" to follow the device. */
 @mixin dark-tokens {
   --bg: #000000;
   --paper: #1c1c1e;
@@ -60,7 +92,7 @@
 }
 
 :root {
-  --bg: #e9e9ee;
+  --bg: #ffffff;
   --paper: #ffffff;
   --ink: #000000;
   --mut: #6b6b6b;
@@ -72,7 +104,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
+  :root[data-theme='system'] {
     @include dark-tokens;
   }
 }
@@ -81,12 +113,24 @@
   @include dark-tokens;
 }
 
-html,
-body {
+html {
   height: 100%;
+  /* no bounce past the end or start of the page (Firefox showed a bump there) */
+  overscroll-behavior: none;
+  /* scrollbar hidden; the page still scrolls with wheel, keyboard and touch */
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
 }
 
 body {
+  min-height: 100%;
+}
+
+body {
+  container-type: inline-size;
   background: var(--bg);
   color: var(--ink);
   font-family: 'Archivo', sans-serif;
@@ -113,11 +157,16 @@ a:hover {
    ------------------------------------------------------------------ */
 
 /* the whole article is one rounded paper card on the grey page */
+/* One distance from the screen edge on all four sides. The card is 1000px wide at most and
+   centred, so the space left on each side is (width - 1000px) / 2. The top and bottom use that same
+   number, so the distance is even at any width or zoom. On a phone the number is 0.
+   cqw is measured on body (container-type below), so a scrollbar does not shift it. */
 .chrome {
-  min-height: calc(100vh - 24px);
+  --edge: max(0px, calc((100cqw - 1000px) / 2));
+  min-height: calc(100vh - 2 * var(--edge));
   background: var(--paper);
   max-width: 1000px;
-  margin: 12px auto;
+  margin: var(--edge) auto;
   border-radius: 18px;
   padding-bottom: 8px;
 }
@@ -129,71 +178,25 @@ html[data-font='small'] .chrome {
 html[data-font='large'] .chrome {
   zoom: 1.18;
 }
-html[data-width='wide'] .chrome {
-  max-width: none;
+
+/* last-revised date, right after the paragraph's last word: the same type, only fainter */
+.rev-date {
+  opacity: 0.45;
+  white-space: nowrap;
 }
 
-/* header: a filled card inside the paper card */
-.site-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin: 8px 8px 0;
-  padding: 12px 16px;
-  border-radius: 14px;
-  background: var(--box);
-  flex-wrap: wrap;
-}
-.wordmark {
-  color: var(--ink);
-  font-weight: 900;
-  font-size: 18px;
-  letter-spacing: -0.01em;
-  text-decoration: none;
-}
-.wordmark:hover {
-  text-decoration: none;
-}
-.search {
-  display: flex;
-  gap: 6px;
-}
-/* one accent, one main action: the search button is the green "go" on the page */
-.search input {
-  width: min(320px, 52vw);
-  border: none;
-  border-radius: 12px;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 13px;
-  font-weight: 600;
-  padding: 8px 12px;
-}
-.search input:focus-visible {
-  background: var(--box-strong);
-  outline: none;
-}
-.search button {
-  border: none;
-  border-radius: 12px;
-  background: var(--link);
-  color: var(--on-accent);
-  font-size: 13px;
-  font-weight: 800;
-  padding: 8px 14px;
-  cursor: pointer;
-}
-
-/* article */
+/* article: starts at the top of the paper card (no site header) */
 .page {
-  padding: 18px 24px 24px;
+  padding: 22px 24px 24px;
 }
 .langbar {
   float: inline-end;
   font-size: 13.5px;
   font-weight: 700;
   margin-top: 8px;
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
 }
 /* the weight is the headline: black, big, tight. No rule under it: space does the job */
 .page h1 {
@@ -204,21 +207,6 @@ html[data-width='wide'] .chrome {
   line-height: 1.1;
   padding-bottom: 4px;
   margin-bottom: 4px;
-}
-.site-sub {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--mut);
-  margin-bottom: 12px;
-}
-.hatnote {
-  font-style: italic;
-  font-size: 14px;
-  color: var(--mut);
-  padding: 8px 14px;
-  margin-bottom: 14px;
-  border-radius: 12px;
-  background: var(--box);
 }
 
 /* infobox: a card, filled, no border */
@@ -262,12 +250,33 @@ html[data-width='wide'] .chrome {
   padding: 4px 6px;
 }
 
+/* previous versions: a small card under the infobox. It does not pop */
+.versions {
+  float: inline-end;
+  clear: inline-end;
+  width: 270px;
+  border-radius: 14px;
+  background: var(--box);
+  font-size: 12.5px;
+  margin: 0 0 16px;
+  margin-inline-start: 20px;
+  padding: 6px;
+}
+.versions a {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 6px;
+  font-weight: 700;
+}
+
 .lead {
   margin-bottom: 12px;
 }
 .page p {
   margin-bottom: 12px;
-  max-width: 72ch;
+  /* both edges flush; hyphens keep the word gaps even */
+  text-align: justify;
+  hyphens: auto;
 }
 .cn {
   color: var(--red);
@@ -319,16 +328,9 @@ html[data-width='wide'] .chrome {
   padding-bottom: 2px;
   margin: 28px 0 10px;
 }
-.edit {
-  font-family: 'Archivo', sans-serif;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--mut);
-  margin-inline-start: 8px;
-}
 
 /* wikitable: a filled card; rows and columns are told apart by fill, not lines.
-   Scrolls within itself if it ever outgrows the column. */
+   One width for all of them, so Career and Projects line up; on a phone the cells wrap. */
 .wikitable {
   border-collapse: separate;
   border-spacing: 0;
@@ -337,9 +339,7 @@ html[data-width='wide'] .chrome {
   overflow: hidden;
   font-size: 14px;
   margin: 4px 0 12px;
-  display: block;
-  overflow-x: auto;
-  max-width: max-content;
+  width: min(30rem, 100%);
 }
 .wikitable th,
 .wikitable td {
@@ -379,33 +379,6 @@ html[data-width='wide'] .chrome {
   margin-inline-end: 2px;
 }
 
-.stub {
-  border: none;
-  border-radius: 14px;
-  background: var(--box);
-  font-size: 13.5px;
-  font-style: italic;
-  padding: 12px 16px;
-  margin: 18px 0;
-}
-.stub-icon {
-  margin-inline-end: 6px;
-}
-
-.catlinks {
-  border: none;
-  border-radius: 14px;
-  background: var(--box);
-  font-size: 13px;
-  font-weight: 600;
-  padding: 10px 14px;
-  margin: 18px 0 14px;
-}
-.catlinks span {
-  color: var(--mut);
-  margin: 0 4px;
-}
-
 /* footer: a filled card at the foot of the paper */
 .page-foot {
   margin: 8px 0 0;
@@ -421,14 +394,11 @@ html[data-width='wide'] .chrome {
 
 /* responsive */
 @media (max-width: 720px) {
-  .infobox {
+  .infobox,
+  .versions {
     float: none;
     width: 100%;
     margin-inline-start: 0;
-  }
-  .site-head {
-    margin: 6px 6px 0;
-    padding: 10px 12px;
   }
   .page {
     padding: 16px 14px 20px;
@@ -436,4 +406,105 @@ html[data-width='wide'] .chrome {
   .page h1 {
     font-size: 32px;
   }
+}
+
+/* LABEL: site-feel. The feel of version 7 (git bb4cfa6): its overshoot curve, a small shrink under
+   a mouse, a harder one under a press, and things sliding in. Vibration is in lib/feel.js.
+   html:root body out-ranks the components' scoped `all: unset`. */
+:root {
+  --spring: cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:root body :is(button, .langbar a) {
+    display: inline-block;
+    transition:
+      transform 0.3s var(--spring),
+      border-radius 0.3s var(--spring),
+      background-color 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    html:root body :is(button, .langbar a):hover {
+      transform: scale(0.97);
+      border-radius: 20px;
+    }
+  }
+  html:root body :is(button, .langbar a):active {
+    transform: scale(0.93);
+    transition-duration: 0.1s;
+  }
+  a:active,
+  .app-panel label:active {
+    opacity: 0.6;
+  }
+
+  /* backwards fill: no transform stays behind, so fixed children still pin to the screen */
+  .chrome {
+    animation: slide-down 0.5s var(--spring) backwards;
+  }
+  html:root body .app-panel {
+    animation: slide-down 0.3s var(--spring) backwards;
+  }
+}
+
+@keyframes slide-down {
+  from {
+    translate: 0 -16px;
+    opacity: 0;
+  }
+}
+@keyframes slide-up {
+  from {
+    translate: 0 16px;
+    opacity: 0;
+  }
+}
+
+/* LABEL: card-pop. The popped copy of a card and the dim behind it (lib/feel.js) */
+.pop-shade {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgb(0 0 0 / 0.75);
+  opacity: 0;
+  pointer-events: none;
+}
+.pop {
+  position: fixed;
+  z-index: 201;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  border-radius: 14px;
+  background: var(--box);
+  color: var(--ink);
+  cursor: default;
+}
+/* the copy keeps the page's text size; opening it shows the .more parts (LABEL: card-more) */
+.pop > * > * {
+  float: none !important;
+  margin: 0 !important;
+  animation: none !important;
+}
+.more {
+  display: none !important;
+}
+.pop.big tr.more {
+  display: table-row !important;
+}
+.pop.big th.more,
+.pop.big td.more {
+  display: table-cell !important;
+  color: var(--mut);
+}
+.pop.big th.more {
+  color: var(--ink);
+}
+/* written text: it wraps to the card's width and never widens it */
+.pop.big caption.more {
+  display: table-caption !important;
+  caption-side: bottom;
+  padding: 10px 12px 14px;
+  text-align: start;
 }

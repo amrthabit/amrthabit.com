@@ -1,6 +1,6 @@
 # Project Structure
 
-This is a personal website built with SvelteKit, styled as a Wikipedia article about its subject. Here's a breakdown of the project structure:
+This is a personal website built with SvelteKit, laid out like an encyclopedia article.
 
 ## Root Files
 - `deploy.sh` - Deploys the site: build, S3 sync (immutable cache headers for hashed assets), extensionless `/ar` copy, CloudFront invalidation. Uses the scoped `amrthabit-deploy` AWS profile.
@@ -17,11 +17,11 @@ The main source code directory.
 
 #### /src/app.html
 The main HTML template for the entire application. Contains:
-- Viewport and theme-color meta tags (paired light/dark `theme-color` values)
+- Viewport and theme-color meta tags
 - An inline script that applies saved appearance settings (theme, text size, width, from the `appearance` localStorage key) before first paint
 - Head/body placeholders for SvelteKit
 
-No webfonts are loaded: like real Wikipedia, body text uses the system `sans-serif` and headings use the local Linux Libertine/Georgia serif stack.
+Fonts are served from `static/fonts`: Archivo, and IBM Plex Sans Arabic for Arabic letters.
 
 #### /src/hooks.server.js
 Rewrites `<html lang="en">` to `<html lang="ar" dir="rtl">` for the `/ar` route. Runs at prerender time, so the built Arabic HTML is a proper RTL Arabic document.
@@ -41,24 +41,24 @@ SvelteKit uses file-based routing.
 #### /src/lib
 Custom components and utilities, imported via `$lib`.
 
-- `/src/lib/index.ts` - `calcAge()` helper shared by both language pages
-- `/src/lib/components/Appearance.svelte` - The Wikipedia-style Appearance panel (text size, color, width), used by both pages with localized labels; persists to localStorage and syncs the theme-color meta
+- `/src/lib/components/Appearance.svelte` - the Appearance panel beside the language link (text size, color, width); persists to localStorage and syncs the theme-color meta
+- `/src/lib/feel.js` - how the page feels: a short vibration on controls, and the card pop (a mouse resting on a card fades it out, grows it, fades in the fuller version, dims the page and holds scrolling still). Motion styles are in `styles.scss`; the springy curve comes from version 7 of the site
+- `/src/lib/stacks.js` - the Stack column of the opened Projects card, a hand-kept snapshot
+- `/src/lib/history.js` - the list behind the Previous versions card
+
+Anything with the class `more` is hidden on the page and shown only in an opened card.
 
 ### /static
 Static assets, copied into the build output as-is.
 
-- `/static/favicon.svg` - SVG favicon
-- `/static/design/proposals.html` - Self-contained page with 20 landing page mockups (plain to wild); served at `/design/proposals.html` in production, or open the file directly in a browser
+- `/static/history/NN/` - built snapshots of earlier versions. `deploy.sh` also uploads each `index.html` under its folder address
+- `/static/LICENSE.txt` - the content licence (no AI training)
+- `/static/design/proposals.html` - 20 landing page mockups, served at `/design/proposals.html`
 
 ## Styling Approach
-- Theme tokens as CSS custom properties in `styles.scss`; light is the default, dark comes from `prefers-color-scheme` OR an explicit `data-theme` attribute set by the Appearance panel (the panel overrides the system in both directions). The dark token set is defined once as an SCSS mixin.
-- The Wikipedia article skin (infobox, wikitable, contents box, references, etc.) lives once in `styles.scss`, written with CSS logical properties so the same rules render LTR on `/` and mirrored RTL on `/ar`.
-- Page components keep only genuinely per-language rules (wordmark typography, LTR table cells in the Arabic works table).
-
-## Design Decisions
-- The site is a Wikipedia-article parody of its subject (proposal 09 in `/static/design/proposals.html`): infobox, contents box, wikitable, references, stub notice
-- Real Wikipedia conventions where possible; the search box actually searches Wikipedia (Arabic Wikipedia on `/ar`), [edit] links open an email
-- Mobile-responsive: the infobox unfloats below 720px
+- Theme tokens as CSS custom properties in `styles.scss`; light is the default, `data-theme="dark"` or `"system"` (set by the Appearance panel) changes it
+- The article skin is written with CSS logical properties so the same rules render LTR on `/` and mirrored RTL on `/ar`
+- No borders or rules: flat fills on rounded cards; the side cards unfloat below 720px
 
 ## Build Output
 When built (`npm run build`), every route is prerendered into the `/build` directory as plain static files, ready for any web server.

@@ -21,7 +21,7 @@
   // read them back as the initial state. On the server, defaults are fine.
   const ds = browser ? document.documentElement.dataset : {};
   let panelOpen = $state(false);
-  let theme = $state(ds.theme ?? 'auto');
+  let theme = $state(ds.theme ?? 'light'); // light unless the visitor picks otherwise
   let font = $state(ds.font ?? 'standard');
   let width = $state(ds.width ?? 'standard');
 
@@ -30,7 +30,7 @@
 
   $effect(() => {
     const d = document.documentElement.dataset;
-    if (theme === 'auto') delete d.theme;
+    if (theme === 'light') delete d.theme;
     else d.theme = theme;
     if (font === 'standard') delete d.font;
     else d.font = font;
@@ -38,11 +38,9 @@
     else d.width = width;
 
     // keep the browser chrome color in step with the effective theme
-    for (const m of document.querySelectorAll('meta[name="theme-color"]')) {
-      const media = m.getAttribute('media') ?? '';
-      const autoValue = media.includes('dark') ? DARK : LIGHT;
-      m.setAttribute('content', theme === 'dark' ? DARK : theme === 'light' ? LIGHT : autoValue);
-    }
+    const dark =
+      theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? DARK : LIGHT);
 
     try {
       localStorage.setItem('appearance', JSON.stringify({ theme, font, width }));
@@ -83,7 +81,7 @@
       </fieldset>
       <fieldset>
         <legend>{L.color}</legend>
-        <label><input type="radio" bind:group={theme} value="auto" /> {L.auto}</label>
+        <label><input type="radio" bind:group={theme} value="system" /> {L.auto}</label>
         <label><input type="radio" bind:group={theme} value="light" /> {L.light}</label>
         <label><input type="radio" bind:group={theme} value="dark" /> {L.dark}</label>
       </fieldset>
@@ -100,30 +98,36 @@
   .appearance {
     position: relative;
   }
+  /* the same look as the language link beside it */
   .app-btn {
     border: none;
-    border-radius: 12px;
-    background: var(--paper);
-    color: var(--ink);
-    font-size: 12.5px;
-    font-weight: 700;
-    padding: 6px 12px;
+    background: none;
+    color: var(--link);
+    font: inherit;
     cursor: pointer;
   }
-  .app-btn:focus-visible {
-    background: var(--box-strong);
-    outline: none;
+  .app-btn:hover {
+    text-decoration: underline;
   }
+  .app-btn:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+  }
+  /* drops from the button, which sits at the top of the card */
   .app-panel {
     position: absolute;
     inset-inline-end: 0;
     top: calc(100% + 6px);
     z-index: 100;
-    width: 180px;
-    background: var(--box);
+    width: min(200px, calc(100vw - 24px));
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+    background: var(--box-strong);
     border: none;
     border-radius: 14px;
     padding: 12px 14px 6px;
+    font-weight: 400;
+    text-align: start;
     font-size: 13px;
   }
   .app-panel fieldset {

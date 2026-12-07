@@ -25,6 +25,13 @@ aws s3 cp build/ar.html "$BUCKET/ar" --profile "$PROFILE" \
   --content-type "text/html; charset=utf-8" \
   --cache-control "public,max-age=0,must-revalidate"
 
+# earlier versions: their folder address (/history/07/) needs its own key too
+for dir in build/history/*/; do
+  aws s3api put-object --bucket "${BUCKET#s3://}" --key "${dir#build/}" --body "$dir/index.html" \
+    --profile "$PROFILE" --content-type "text/html; charset=utf-8" \
+    --cache-control "public,max-age=0,must-revalidate" >/dev/null
+done
+
 # PPL Tally's App Store pages, extensionless the same way
 for page in privacy-policy support; do
   aws s3 cp "build/ppltally/$page.html" "$BUCKET/ppltally/$page" --profile "$PROFILE" \

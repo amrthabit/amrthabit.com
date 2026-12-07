@@ -48,7 +48,7 @@ This material is provided as is, without warranty of any kind. The copyright hol
 
 ## 7. Third-party files
 
-Files that were not written for this site keep their own licence, and this licence does not change it. This includes the Archivo font in /fonts/ (its licence, the SIL Open Font License, is in /fonts/ARCHIVO-OFL.txt).
+Files that were not written for this site keep their own licence, and this licence does not change it. This includes the Archivo font in /fonts/ (its licence, the SIL Open Font License, is in /fonts/ARCHIVO-OFL.txt) and the IBM Plex Sans Arabic font in /fonts/ (SIL Open Font License 1.1, Copyright IBM Corp.).
 
 ## 8. Ending the licence
 

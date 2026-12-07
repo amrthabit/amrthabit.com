@@ -1,8 +1,7 @@
 <script>
-  import { calcAge } from '$lib';
   import Appearance from '$lib/components/Appearance.svelte';
-
-  const age = calcAge();
+  import { VERSIONS } from '$lib/history.js';
+  import { STACK } from '$lib/stacks.js';
 
   // client-side navigation from / must retarget the document language
   $effect(() => {
@@ -14,268 +13,132 @@
 
 <svelte:head>
   <title>عمرو ثابت</title>
-  <meta
-    name="description"
-    content="مطور برمجيات مقيم في أونتاريو بكندا، شغوف بالحلول النظيفة والأنيقة."
-  />
+  <meta name="description" content="مطور برمجيات ومهندس أنظمة بث مقيم في أونتاريو، كندا." />
   <link rel="alternate" hreflang="en" href="https://amrthabit.com/" />
   <link rel="alternate" hreflang="ar" href="https://amrthabit.com/ar" />
   <meta property="og:title" content="عمرو ثابت" />
-  <meta property="og:description" content="مطور برمجيات مقيم في أونتاريو بكندا، شغوف بالحلول النظيفة والأنيقة." />
+  <meta property="og:description" content="مطور برمجيات ومهندس أنظمة بث مقيم في أونتاريو، كندا." />
   <meta property="og:type" content="profile" />
   <meta property="og:url" content="https://amrthabit.com/ar" />
   <meta property="og:locale" content="ar_AR" />
 </svelte:head>
 
 <div class="chrome" dir="rtl" lang="ar">
-  <header class="site-head">
-    <a class="wordmark" href="/ar">
-      <span class="wm">ويكيبيديا</span>
-      <span class="tagline">الموسوعة الحرة</span>
-    </a>
-    <form
-      class="search"
-      action="https://ar.wikipedia.org/wiki/خاص:بحث"
-      method="get"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <input type="search" name="search" placeholder="ابحث في ويكيبيديا" aria-label="ابحث في ويكيبيديا" />
-      <button type="submit">بحث</button>
-    </form>
-    <Appearance
-      labels={{
-        button: 'المظهر',
-        text: 'النص',
-        color: 'اللون',
-        width: 'العرض',
-        small: 'صغير',
-        standard: 'قياسي',
-        large: 'كبير',
-        auto: 'تلقائي',
-        light: 'فاتح',
-        dark: 'داكن',
-        wide: 'عريض'
-      }}
-    />
-  </header>
-
   <article class="page">
-    <div class="langbar"><a href="/" hreflang="en" lang="en">English</a></div>
-    <h1>عمرو ثابت</h1>
-    <div class="site-sub">من ويكيبيديا، الموسوعة الحرة</div>
-
-    <div class="hatnote">
-      للنطاق، أنت هنا بالفعل. لا يُخلط بينه وبين آخرين يحملون اسم عمرو ثابت، ولهم أن يبنوا
-      موسوعاتهم الخاصة.
+    <div class="langbar">
+      <a href="/" hreflang="en" lang="en">English</a>
+      <Appearance
+        labels={{
+          button: 'المظهر',
+          text: 'النص',
+          color: 'اللون',
+          width: 'العرض',
+          small: 'صغير',
+          standard: 'قياسي',
+          large: 'كبير',
+          auto: 'تلقائي',
+          light: 'فاتح',
+          dark: 'داكن',
+          wide: 'عريض'
+        }}
+      />
     </div>
+    <h1>عمرو ثابت</h1>
 
     <aside class="infobox">
       <div class="ib-title">عمرو ثابت</div>
       <table>
         <tbody>
-          <tr>
-            <th>وُلد</th>
-            <td>أغسطس 2001 (العمر {age})<br /><a href="https://ar.wikipedia.org/wiki/اليمن" target="_blank" rel="noopener noreferrer">اليمن</a></td>
-          </tr>
-          <tr>
-            <th>الإقامة</th>
-            <td><a href="https://ar.wikipedia.org/wiki/هاميلتون_(أونتاريو)" target="_blank" rel="noopener noreferrer">هاميلتون، أونتاريو</a>، كندا</td>
-          </tr>
-          <tr><th>التعليم</th><td>مدرسة غلينديل الثانوية (2019)</td></tr>
-          <tr>
-            <th>الجامعة</th>
-            <td><a href="https://ar.wikipedia.org/wiki/جامعة_ماكماستر" target="_blank" rel="noopener noreferrer">جامعة ماكماستر</a> (بكالوريوس، 2025)</td>
-          </tr>
-          <tr><th>المهنة</th><td>مهندس أنظمة بث</td></tr>
+          <tr><th>الإقامة</th><td>أونتاريو، كندا</td></tr>
+          <tr><th>الجامعة</th><td>جامعة ماكماستر (بكالوريوس علوم الحاسوب، 2025)</td></tr>
           <tr><th>صاحب العمل</th><td>إيفرتز مايكروسيستمز</td></tr>
           <tr><th>المنصب</th><td>مهندس مشاريع من الدرجة الثانية</td></tr>
-          <tr><th>معروف بـ</th><td>التعاون والتعلم والبناء</td></tr>
+          <tr class="more"><th>وُلد</th><td>أغسطس 2001، اليمن</td></tr>
+          <tr class="more"><th>النشأة</th><td>الرياض، ثم هاميلتون</td></tr>
+          <tr class="more"><th>الثانوية</th><td>مدرسة غلينديل، 2019</td></tr>
+          <tr class="more"><th>المعدل</th><td>3.82، لائحة شرف العميد</td></tr>
+          
           <tr><th>الموقع</th><td><a href="/ar">amrthabit.com</a></td></tr>
         </tbody>
       </table>
     </aside>
 
+    <aside class="versions">
+      <div class="ib-title">النسخ السابقة</div>
+      {#each VERSIONS as ver (ver.v)}
+        <a href="/history/{ver.v}/" rel="external" dir="ltr">
+          <span>v{Number(ver.v)}</span><span>{ver.when}</span>
+        </a>
+      {/each}
+    </aside>
+
     <p class="lead">
-      <b>عمرو ثابت</b> مطوّر برمجيات ومهندس أنظمة بث كندي، معروف بشغفه بالحلول النظيفة
-      والأنيقة<sup class="cn">[بحاجة لمصدر]</sup>. درس علوم الحاسوب في
-      <a href="https://ar.wikipedia.org/wiki/جامعة_ماكماستر" target="_blank" rel="noopener noreferrer">جامعة ماكماستر</a>
-      ويعمل مهندس مشاريع من الدرجة الثانية في شركة إيفرتز مايكروسيستمز.<sup><a href="#ref1">[1]</a></sup>
-    </p>
-    <p>
-      يمكن التواصل معه عبر <a href="mailto:contact@amrthabit.com">البريد الإلكتروني</a>، كما
-      يمكن متابعته على <a href="https://github.com/amrthabit" target="_blank" rel="noopener noreferrer">غيت هاب</a>
-      و<a href="https://linkedin.com/in/AmrThabit" target="_blank" rel="noopener noreferrer">لينكد إن</a>
-      و<a href="https://instagram.com/thbbit" target="_blank" rel="noopener noreferrer">إنستغرام</a>.
+      أنا مطوّر برمجيات ومهندس أنظمة بث مقيم في أونتاريو، كندا، وأعمل مهندس مشاريع من الدرجة الثانية
+      في شركة إيفرتز مايكروسيستمز. درست علوم الحاسوب في جامعة ماكماستر من 2020 إلى 2025، وكان مشروع
+      تخرجي، أبدومَيد، تطبيقًا للتعلم الآلي في رصد إصابات البطن من الصور الطبية، وقد بنيت واجهتيه
+      الأمامية والخلفية. التحقت بإيفرتز متدرّبًا في هندسة المشاريع في يناير 2024، ورُقّيت في 2025.
+      أنشر وأصون أنظمة البث وإدارة الأصول الإعلامية لشبكات بث أمريكية، وأبني الأدوات التي تستخدمها
+      فرق التشغيل للتحقق منها وإصلاحها. معظم ما أبنيه يعمل على أجهزتي الخاصة في المنزل.
+      <span class="rev-date">آخر مراجعة 2026-12-06</span>
     </p>
 
-    <nav class="toc" aria-label="المحتويات">
-      <div class="toc-h">المحتويات</div>
-      <ol>
-        <li><a href="#education">النشأة والتعليم</a></li>
-        <li><a href="#career">المسيرة المهنية</a></li>
-        <li><a href="#works">أعمال مختارة</a></li>
-        <li><a href="#selfhosting">الاستضافة الذاتية</a></li>
-        <li><a href="#references">مراجع</a></li>
-      </ol>
-    </nav>
-
-    <h2 id="education">
-      النشأة والتعليم
-      <span class="edit">[<a href="mailto:contact@amrthabit.com?subject=%D8%B7%D9%84%D8%A8%20%D8%AA%D8%B9%D8%AF%D9%8A%D9%84">عدّل</a>]</span>
-    </h2>
     <p>
-      وُلد ثابت في <a href="https://ar.wikipedia.org/wiki/اليمن" target="_blank" rel="noopener noreferrer">اليمن</a>
-      في أغسطس 2001، ونشأ في <a href="https://ar.wikipedia.org/wiki/الرياض" target="_blank" rel="noopener noreferrer">الرياض</a>
-      في <a href="https://ar.wikipedia.org/wiki/السعودية" target="_blank" rel="noopener noreferrer">المملكة العربية السعودية</a>،
-      ثم انتقل إلى <a href="https://ar.wikipedia.org/wiki/هاميلتون_(أونتاريو)" target="_blank" rel="noopener noreferrer">هاميلتون</a>
-      في أونتاريو بكندا، حيث أنهى دراسته الثانوية في مدرسة غلينديل الثانوية شرقي المدينة عام 2019.
-    </p>
-    <p>
-      درس علوم الحاسوب في جامعة ماكماستر بين عامي 2020 و2025، وتخرّج بمعدل 3.82 وضمن لائحة شرف
-      العميد.<sup><a href="#ref1">[1]</a></sup> وهناك، كما تشير السجلات، اكتسب عادة التعاون
-      والتعلم والبناء، بهذا الترتيب تقريبًا.<sup class="cn">[بحاجة لمصدر]</sup>
+      في 5 ديسمبر 2026 أصدرت أربعة مشاريع عامة جديدة:
+      <a href="https://github.com/amrthabit/tv-media-ui" target="_blank" rel="noopener noreferrer">tv-media-ui</a>،
+      <a href="https://github.com/amrthabit/ios-lift-logger" target="_blank" rel="noopener noreferrer">ios-lift-logger</a>،
+      <a href="https://github.com/amrthabit/claude-setup" target="_blank" rel="noopener noreferrer">claude-setup</a>
+      و<a href="https://github.com/amrthabit/stem-spectrum" target="_blank" rel="noopener noreferrer">stem-spectrum</a>.
+      وأعمل كذلك على محرك الرياضيات الذي يعمل خلف
+      <a href="https://maths.amr.ooo" target="_blank" rel="noopener noreferrer">maths.amr.ooo</a>، وما زال قيد التطوير.
+      <span class="rev-date">آخر مراجعة 2026-12-06</span>
     </p>
 
-    <h2 id="career">
-      المسيرة المهنية
-      <span class="edit">[<a href="mailto:contact@amrthabit.com?subject=%D8%B7%D9%84%D8%A8%20%D8%AA%D8%B9%D8%AF%D9%8A%D9%84">عدّل</a>]</span>
-    </h2>
-    <p>
-      انضم ثابت إلى شركة إيفرتز مايكروسيستمز، المصنّعة لمعدات البث ومقرها برلينغتون في أونتاريو،
-      متدرّبًا في هندسة المشاريع في يناير 2024. أمضى فترة التدريب في نشر خوادم البث عبر شبكة
-      متعددة المواقع، وتنفيذ ترقيات للأنظمة والبرامج الثابتة عبر أكثر من ثلاثين محطة، وإرشاد
-      متدرّبَين زميلين، وكتابة أكثر من اثني عشر دليلًا تقنيًا في الطريق. وفي أول تقييم له رُقّي
-      إلى مهندس مشاريع من الدرجة الثانية بتوصية من رئيسه.<sup><a href="#ref1">[1]</a></sup>
-    </p>
-    <p>
-      واعتبارًا من عام 2026، يتولى نشر وصيانة أنظمة البث وإدارة الأصول الإعلامية لكبرى شبكات
-      البث الأمريكية. يملك خطوط إنتاج المحتوى، من ترجمة الجداول إلى استيراد الوسائط إلى مزامنة
-      البيانات الوصفية، ويبني حولها أدواتها: نصوص استرداد آلية، وفحوص سلامة، وتدقيقات إعدادات،
-      ولوحات خدمة ذاتية تتيح لفرق التشغيل الإجابة عن أسئلتها بنفسها.<sup><a href="#ref1">[1]</a></sup>
-    </p>
-    <p>
-      ويأخذه العمل إلى استكشاف الأعطال عبر المنظومة كلها، من خوادم
-      <a href="https://ar.wikipedia.org/wiki/لينكس" target="_blank" rel="noopener noreferrer">لينكس</a>
-      إلى تنسيق الحاويات، مسترشدًا بمبدأ يراه بديهيًا: أي مشكلة لا يستطيع إصلاحها فلا بد أنها
-      قادمة من المنبع.<sup class="cn">[بحاجة لمصدر]</sup> وهو ملمّ بنقل الفيديو عبر الشبكات
-      وبمعيار SMPTE ST 2110، ولا سيما الجزء ST 2110-40 الذي يحمل البيانات المساعدة: الترجمات
-      النصية، وإشارات الإعلانات، والرمز الزمني، ومعظم المشكلات المثيرة للاهتمام.
-    </p>
-    <p>
-      وقبل عمله في مجال البث، شغّل الآلات في مخبز في أنكاستر يُنتج بيغل ومافن
-      <a href="https://ar.wikipedia.org/wiki/تيم_هورتونز" target="_blank" rel="noopener noreferrer">تيم هورتونز</a>،
-      وكان بعضها يُؤكل طازجًا من خط الإنتاج على سبيل ضبط الجودة،<sup class="cn">[بحاجة لمصدر]</sup>
-      وعمل في مستودع لشركة أديداس في باريس (أونتاريو)، يشحن أحذية «ييزي» إلى أشخاص أرادوها
-      بشدة. وكان أقرب ما وصلت إليه الوظيفتان من خطوط الوسائط هو المذياع، الذي لم
-      يكن بالإمكان، لأسفه الشديد، إعادة تحزيمه أو إعادة ترميزه أو تمريره عبر
-      <a href="https://ar.wikipedia.org/wiki/FFmpeg" target="_blank" rel="noopener noreferrer">FFmpeg</a>.<sup class="cn">[بحاجة لمصدر]</sup>
-    </p>
-
-    <h2 id="works">
-      أعمال مختارة
-      <span class="edit">[<a href="mailto:contact@amrthabit.com?subject=%D8%B7%D9%84%D8%A8%20%D8%AA%D8%B9%D8%AF%D9%8A%D9%84">عدّل</a>]</span>
-    </h2>
+    <h2>المسيرة المهنية</h2>
     <table class="wikitable">
+      <caption class="more">بدأت على خط إنتاج في مخبز وفي مستودع. وأقرب ما وصلت إليه الوظيفتان من خطوط الوسائط هو المذياع، الذي لم يكن بالإمكان، لأسفي الشديد، إعادة ترميزه أو تمريره عبر FFmpeg.</caption>
       <thead>
-        <tr><th>العمل</th><th>النوع</th><th>ملاحظات</th></tr>
+        <tr><th>السنوات</th><th>المنصب</th><th>المؤسسة</th><th class="more">ملاحظات</th></tr>
       </thead>
       <tbody>
-        <tr>
-          <td dir="ltr">amrthabit.com</td>
-          <td>موقع شخصي (Svelte)</td>
-          <td>الصفحة التي تقرأها الآن</td>
-        </tr>
-        <tr>
-          <td dir="ltr"><a href="https://ketype.com" target="_blank" rel="noopener noreferrer">ketype.com</a></td>
-          <td>لعبة كتابة</td>
-          <td>اكتب بسرعة</td>
-        </tr>
-        <tr>
-          <td dir="ltr"><a href="https://wordle.amr.ooo" target="_blank" rel="noopener noreferrer">wordle.amr.ooo</a></td>
-          <td>لعبة كلمات جماعية</td>
-          <td>ووردل، لكن يمكنك أن تخسر أمام أصدقائك</td>
-        </tr>
-        <tr>
-          <td dir="ltr"><a href="https://snake.amr.ooo" target="_blank" rel="noopener noreferrer">snake.amr.ooo</a></td>
-          <td>لعبة أركيد جماعية</td>
-          <td>الثعبان، حيث العقبة هي الآخرون</td>
-        </tr>
-        <tr>
-          <td dir="ltr"><a href="https://outlier.amr.ooo" target="_blank" rel="noopener noreferrer">outlier.amr.ooo</a></td>
-          <td>لعبة جماعية</td>
-          <td>جِد المختلف</td>
-        </tr>
-        <tr>
-          <td dir="ltr"><a href="https://tetris.amr.ooo" target="_blank" rel="noopener noreferrer">tetris.amr.ooo</a></td>
-          <td>لعبة ألغاز جماعية</td>
-          <td>قيد التجربة</td>
-        </tr>
-        <tr>
-          <td dir="ltr"><a href="https://brockmsa.ca" target="_blank" rel="noopener noreferrer">brockmsa.ca</a></td>
-          <td>موقع مجتمعي</td>
-          <td>بُني لرابطة الطلبة المسلمين في جامعة بروك</td>
-        </tr>
+        <tr><td>2025&ndash;حتى الآن</td><td>مهندس مشاريع من الدرجة الثانية</td><td>إيفرتز مايكروسيستمز</td><td class="more">أنظمة البث وإدارة الأصول الإعلامية لشبكات أمريكية، ونقل الفيديو عبر الشبكات، ولا سيما SMPTE ST 2110-40 الذي يحمل الترجمات وإشارات الإعلانات والرمز الزمني ومعظم المشكلات المثيرة للاهتمام. المبدأ: أي مشكلة لا أستطيع إصلاحها فلا بد أنها قادمة من المنبع.</td></tr>
+        <tr><td>2024&ndash;2025</td><td>متدرّب في هندسة المشاريع</td><td>إيفرتز مايكروسيستمز</td><td class="more">خوادم البث عبر شبكة متعددة المواقع، وترقيات في أكثر من ثلاثين محطة، وإرشاد متدرّبَين، وأكثر من اثني عشر دليلًا تقنيًا.</td></tr>
+        <tr><td>2020&ndash;2022</td><td>مشغّل آلات</td><td>Aspire Bakeries، أنكاستر</td><td class="more">بيغل ومافن تيم هورتونز، وبعضها يُؤكل طازجًا من خط الإنتاج على سبيل ضبط الجودة.</td></tr>
+        <tr><td>2020</td><td>مساعد مستودع</td><td>أديداس، باريس، أونتاريو</td><td class="more">شحن أحذية «ييزي» إلى أشخاص أرادوها بشدة.</td></tr>
       </tbody>
     </table>
 
-    <h2 id="selfhosting">
-      الاستضافة الذاتية
-      <span class="edit">[<a href="mailto:contact@amrthabit.com?subject=%D8%B7%D9%84%D8%A8%20%D8%AA%D8%B9%D8%AF%D9%8A%D9%84">عدّل</a>]</span>
-    </h2>
-    <p>
-      يستضيف ثابت كل ما يبنيه تقريبًا على أجهزته الخاصة في منزله، ويَعُدّ ذلك ميزة لا
-      هواية.<sup class="cn">[بحاجة لمصدر]</sup> تُقدَّم ألعابه الجماعية من خادم منزلي منخفض
-      الاستهلاك، ويؤكد ثابت أن المنظومة بأكملها أبسط مما تبدو.<sup class="cn">[بحاجة لمصدر]</sup>
-    </p>
-    <p>
-      ومن المفترض أن يكون كل ما في هذه الصفحة متاحًا على الدوام. فإذا تعذّر تحميل إحدى الصفحات
-      فتلك حادثة حقيقية؛ ويُشجَّع القراء على
-      <a href="mailto:contact@amrthabit.com?subject=%D8%B4%D9%8A%D8%A1%20%D9%85%D8%A7%20%D9%85%D8%AA%D9%88%D9%82%D9%81">الإبلاغ عنها</a>،
-      ليصبحوا في تلك اللحظة جزءًا من منظومة المراقبة.<sup class="cn">[بحاجة لمصدر]</sup>
-    </p>
-
-    <h2 id="references">
-      مراجع
-      <span class="edit">[<a href="mailto:contact@amrthabit.com?subject=%D8%B7%D9%84%D8%A8%20%D8%AA%D8%B9%D8%AF%D9%8A%D9%84">عدّل</a>]</span>
-    </h2>
-    <ol class="refs">
-      <li id="ref1">
-        <span class="up">^</span> «عمرو ثابت، مهندس مشاريع من الدرجة الثانية».
-        <a href="https://linkedin.com/in/AmrThabit" target="_blank" rel="noopener noreferrer"><i>لينكد إن</i></a>. اطُّلع عليه في 3 يوليو 2026.
-      </li>
-    </ol>
-
-    <div class="stub">
-      <span class="stub-icon" aria-hidden="true">&#9998;</span>
-      هذه بذرة مقالة عن مطوّر برمجيات. يمكنك المساعدة
-      <a href="mailto:contact@amrthabit.com">بمراسلته</a>.
-    </div>
-
-    <div class="catlinks">
-      <b>تصنيفات:</b>
-      <a href="https://ar.wikipedia.org/wiki/تصنيف:مواليد_2001" target="_blank" rel="noopener noreferrer">مواليد 2001</a>
-      <span>|</span>
-      <a href="https://ar.wikipedia.org/wiki/تصنيف:أشخاص_أحياء" target="_blank" rel="noopener noreferrer">أشخاص أحياء</a>
-      <span>|</span>
-      <a href="https://ar.wikipedia.org/wiki/تصنيف:خريجو_جامعة_ماكماستر" target="_blank" rel="noopener noreferrer">خريجو جامعة ماكماستر</a>
-    </div>
+    <h2>المشاريع</h2>
+    <table class="wikitable">
+      <caption class="more">أستضيف كل ما أبنيه تقريبًا على أجهزتي في المنزل، وأعدّ ذلك ميزة لا هواية، وأؤكد أن المنظومة أبسط مما تبدو. من المفترض أن يكون كل ما هنا متاحًا: إذا تعذّر تحميل صفحة فراسلني، لتصبح جزءًا من منظومة المراقبة.</caption>
+      <thead>
+        <tr><th>المشروع</th><th>الوصف</th><th class="more">التقنيات</th><th class="more">ملاحظات</th></tr>
+      </thead>
+      <tbody>
+        <tr><td dir="ltr">amrthabit.com</td><td>هذا الموقع</td><td class="more" dir="ltr">{STACK['amrthabit.com']}</td><td class="more">أنغولار ثم سفلت ثم هذا.</td></tr>
+        <tr><td dir="ltr"><a href="https://ketype.com" target="_blank" rel="noopener noreferrer">ketype.com</a></td><td>لعبة كتابة</td><td class="more" dir="ltr">{STACK['ketype.com']}</td><td class="more">اكتب بسرعة</td></tr>
+        <tr><td dir="ltr"><a href="https://wordle.amr.ooo" target="_blank" rel="noopener noreferrer">wordle.amr.ooo</a></td><td>لعبة كلمات جماعية</td><td class="more" dir="ltr">{STACK['wordle.amr.ooo']}</td><td class="more">ووردل، لكن يمكنك أن تخسر أمام أصدقائك</td></tr>
+        <tr><td dir="ltr"><a href="https://snake.amr.ooo" target="_blank" rel="noopener noreferrer">snake.amr.ooo</a></td><td>لعبة أركيد جماعية</td><td class="more" dir="ltr">{STACK['snake.amr.ooo']}</td><td class="more">الثعبان، حيث العقبة هي الآخرون</td></tr>
+        <tr><td dir="ltr"><a href="https://outlier.amr.ooo" target="_blank" rel="noopener noreferrer">outlier.amr.ooo</a></td><td>لعبة جماعية</td><td class="more" dir="ltr">{STACK['outlier.amr.ooo']}</td><td class="more">جِد المختلف</td></tr>
+        <tr><td dir="ltr"><a href="https://tetris.amr.ooo" target="_blank" rel="noopener noreferrer">tetris.amr.ooo</a></td><td>لعبة ألغاز جماعية (قيد الاختبار)</td><td class="more" dir="ltr">{STACK['tetris.amr.ooo']}</td><td class="more">من خادم صغير في المنزل</td></tr>
+        <tr><td dir="ltr"><a href="https://brockmsa.ca" target="_blank" rel="noopener noreferrer">brockmsa.ca</a></td><td>موقع رابطة الطلبة المسلمين في جامعة بروك</td><td class="more" dir="ltr">{STACK['brockmsa.ca']}</td><td class="more">مواقيت الصلاة والفعاليات والموارد.</td></tr>
+        <tr><td dir="ltr"><a href="https://maths.amr.ooo" target="_blank" rel="noopener noreferrer">maths.amr.ooo</a></td><td>محرك الرياضيات (قيد التطوير)</td><td class="more" dir="ltr">{STACK['maths.amr.ooo']}</td><td class="more"></td></tr>
+        <tr><td dir="ltr"><a href="https://github.com/amrthabit/tv-media-ui" target="_blank" rel="noopener noreferrer">tv-media-ui</a></td><td>واجهة وسائط للتلفاز</td><td class="more" dir="ltr">{STACK['tv-media-ui']}</td><td class="more"></td></tr>
+        <tr><td dir="ltr"><a href="https://github.com/amrthabit/ios-lift-logger" target="_blank" rel="noopener noreferrer">ios-lift-logger</a></td><td>مسجّل تمارين رفع الأثقال والجري للآيفون</td><td class="more" dir="ltr">{STACK['ios-lift-logger']}</td><td class="more"></td></tr>
+        <tr><td dir="ltr"><a href="https://github.com/amrthabit/claude-setup" target="_blank" rel="noopener noreferrer">claude-setup</a></td><td>إعداد Claude Code</td><td class="more" dir="ltr">{STACK['claude-setup']}</td><td class="more"></td></tr>
+        <tr><td dir="ltr"><a href="https://github.com/amrthabit/stem-spectrum" target="_blank" rel="noopener noreferrer">stem-spectrum</a></td><td>محلل طيف المقاطع الصوتية</td><td class="more" dir="ltr">{STACK['stem-spectrum']}</td><td class="more"></td></tr>
+        <tr class="more"><td><a href="https://github.com/amrthabit/claude-statusline" target="_blank" rel="noopener noreferrer">claude-statusline</a></td><td>شريط حالة لـ Claude Code</td><td class="more" dir="ltr">{STACK['claude-statusline']}</td><td class="more">نُقل من بايثون إلى C: من 45 إلى 0.7 ملي ثانية. نعم، كان ضروريًا.</td></tr>
+        <tr class="more"><td>Abdomaid</td><td>مشروع التخرج: رصد الإصابات في الصور الطبية</td><td class="more" dir="ltr">{STACK['Abdomaid']}</td><td class="more">دقة 65 بالمئة: أفضل من التخمين على الأقل.</td></tr>
+        <tr class="more"><td>منتدى</td><td>مواضيع وتعليقات وتصويت وبحث (متوقف)</td><td class="more" dir="ltr">{STACK['Forum']}</td><td class="more">من المنزل.</td></tr>
+      </tbody>
+    </table>
 
     <footer class="page-foot">
-      <p>آخر تعديل لهذه الصفحة كان في 3 يوليو 2026، على يد صاحبها، وهو ما يفسّر الكثير.</p>
       <p>
-        المحتوى &copy; 2026 أمر ثابت. جميع الحقوق محفوظة. لا يجوز استخدام الموقع لتدريب نماذج الذكاء الاصطناعي
-        أو تعلم الآلة دون إذن كتابي. انظر <a href="/LICENSE.txt">الترخيص</a>.
-      </p>
-      <p>
-        هذا الموقع محاكاة ودّية لمقالة ويكيبيديا، ولا صلة له بويكيبيديا أو مؤسسة ويكيميديا،
-        التي تُعدّ مراجعها أكثر دقة.
-      </p>
-      <p>
-        <a href="mailto:contact@amrthabit.com">تواصل</a> &middot;
-        <a href="https://github.com/amrthabit" target="_blank" rel="noopener noreferrer">غيت هاب</a> &middot;
-        <a href="https://linkedin.com/in/AmrThabit" target="_blank" rel="noopener noreferrer">لينكد إن</a> &middot;
-        <a href="https://instagram.com/thbbit" target="_blank" rel="noopener noreferrer">إنستغرام</a>
+        &copy; 2026 عمرو ثابت. لا تدريب للذكاء الاصطناعي. <a href="/LICENSE.txt">الترخيص</a>
+        &middot; <a href="mailto:contact@amrthabit.com">البريد</a>
+        &middot; <a href="https://github.com/amrthabit" target="_blank" rel="noopener noreferrer">GitHub</a>
+        &middot; <a href="https://linkedin.com/in/AmrThabit" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        &middot; <a href="https://instagram.com/thbbit" target="_blank" rel="noopener noreferrer">إنستغرام</a>
       </p>
     </footer>
   </article>
@@ -283,18 +146,9 @@
 
 <style>
   /* Only per-language rules live here; the shared article skin is in styles.scss */
-  .wordmark {
-    line-height: 1.2;
-  }
-  .wm {
-    display: block;
-    font-size: 22px;
-    font-weight: 700;
-  }
-  .tagline {
-    display: block;
-    font-size: 11px;
-    color: var(--mut);
+  .page-foot p {
+    margin: 0;
+    font-size: 12px;
   }
   .wikitable td[dir='ltr'] {
     text-align: left;

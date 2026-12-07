@@ -1,0 +1,139 @@
+// LABEL: site-feel. A short tick under the finger on every control, as version 7 vibrated on its
+// form. Browsers without navigator.vibrate (all of iOS) just do nothing.
+export function haptics() {
+  const tick = (e) => {
+    if (e.target instanceof Element && e.target.closest('button, a, label')) navigator.vibrate?.(8);
+  };
+  document.addEventListener('click', tick, true);
+  return () => document.removeEventListener('click', tick, true);
+}
+
+// LABEL: card-pop. A mouse resting on any card pops it up the way TV teca opens one: the
+// contents fade out, the plain card grows (teca's 450 ms curve), then the contents fade in at the
+// same text size with more in them (LABEL: card-more, the .more parts), and the page dims. Moving off runs it backwards. Mouse only; touch is unchanged.
+const CARDS = '.infobox, .wikitable';
+
+const box = (r) => ({
+  left: `${r.left}px`,
+  top: `${r.top}px`,
+  width: `${r.width}px`,
+  height: `${r.height}px`
+});
+
+const run = (el, frames, duration, easing = 'ease') => {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return el.animate(frames, { duration: still ? 0 : duration, easing, fill: 'forwards' }).finished;
+};
+
+export function cardPop() {
+  let pop = null;
+  let timer = 0;
+  let waiting = null;
+
+  // fade out, grow or shrink, fade in
+  async function morph(p, from, to, big, dim) {
+    const body = p.el.firstElementChild;
+    run(p.shade, [{ opacity: dim }], 450);
+    await run(body, [{ opacity: 0 }], 100);
+    p.show(big);
+    await run(p.el, [box(from), box(to)], 450, 'cubic-bezier(.2,.7,.2,1)');
+    await run(body, [{ opacity: 1 }], 150);
+  }
+
+  function drop() {
+    clearTimeout(timer);
+    waiting = null;
+    if (pop) document.documentElement.style.overflow = ''; // scroll is back
+    pop?.el.remove();
+    pop?.shade.remove();
+    pop = null;
+  }
+
+  function down() {
+    clearTimeout(timer);
+    waiting = null;
+    const p = pop;
+    if (!p || p.closing) return;
+    p.closing = true;
+    p.el.style.pointerEvents = 'none';
+    morph(p, p.to, p.from, false, 0)
+      .catch(() => {})
+      .finally(() => pop === p && drop());
+  }
+
+  function up(card) {
+    drop();
+    const from = card.getBoundingClientRect();
+    const z = from.width / card.offsetWidth; // the Appearance text size zooms the page
+    const vw = document.documentElement.clientWidth;
+    const shade = document.createElement('div');
+    shade.className = 'pop-shade';
+    const el = document.createElement('div');
+    el.className = 'pop';
+    const body = document.createElement('div');
+    const copy = card.cloneNode(true);
+    copy.style.zoom = z;
+    body.append(copy);
+    el.append(body);
+    // opened: as wide as its words need, up to a readable limit
+    const cap = Math.min(1020, vw - 32) / z;
+    const show = (big) => {
+      el.classList.toggle('big', big);
+      copy.style.width = big ? 'max-content' : `${card.offsetWidth}px`;
+      copy.style.maxWidth = big ? `${cap}px` : 'none';
+    };
+    show(true);
+    document.body.append(el);
+    const open = copy.getBoundingClientRect();
+    const width = Math.max(open.width, from.width);
+    const height = Math.min(Math.max(open.height, from.height), innerHeight - 32);
+    show(false);
+    // grown around the card itself, so the mouse stays on it; kept on screen
+    const clamp = (x, max) => Math.max(16, Math.min(x, max - 16));
+    const to = {
+      width,
+      height,
+      left: clamp(from.left - (width - from.width) / 2, vw - width),
+      top: clamp(from.top - (height - from.height) / 2, innerHeight - height)
+    };
+    Object.assign(el.style, box(from));
+    el.addEventListener('click', drop); // links in the copy work by themselves
+    // no page scroll from the first frame of opening to the last of closing
+    document.documentElement.style.overflow = 'hidden';
+    document.body.append(shade, el);
+    pop = { el, shade, from, to, show };
+    morph(pop, from, to, true, 1).catch(() => {});
+  }
+
+  function move(e) {
+    if (e.pointerType !== 'mouse') return;
+    if (pop && !pop.closing) {
+      // gone once the mouse is off both the grown card and the card it came from
+      const inside = (r) =>
+        e.clientX >= r.left &&
+        e.clientX <= r.left + r.width &&
+        e.clientY >= r.top &&
+        e.clientY <= r.top + r.height;
+      if (!inside(pop.to) && !inside(pop.from)) down();
+      return;
+    }
+    const card = e.target instanceof Element ? e.target.closest(CARDS) : null;
+    if (card === waiting) return;
+    clearTimeout(timer);
+    waiting = card;
+    if (card) timer = setTimeout(() => up(card), 250);
+  }
+
+  const key = (e) => e.key === 'Escape' && down();
+  const on = [
+    ['pointermove', move],
+    ['scroll', down],
+    ['keydown', key],
+    ['popstate', drop]
+  ];
+  on.forEach(([n, f]) => window.addEventListener(n, f, { passive: true }));
+  return () => {
+    on.forEach(([n, f]) => window.removeEventListener(n, f));
+    drop();
+  };
+}
