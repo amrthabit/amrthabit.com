@@ -115,6 +115,8 @@ function cardPop() {
     const p = pop;
     if (!p || p.closing) return;
     p.closing = true;
+    // the dim fades away from where the wait left it, not from full dark again
+    p.shade.style.background = getComputedStyle(p.shade).backgroundColor;
     p.el.style.pointerEvents = 'none';
     morph(p, p.to, p.from, false, 0)
       .catch(() => {})
