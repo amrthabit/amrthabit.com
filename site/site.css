@@ -636,17 +636,25 @@ html[data-font=large] .chrome {
 }
 
 /* LABEL: card-pop. The wait made visible: while the mouse rests on a card its words turn green;
-   once it has left an open one, they do the same. Backgrounds stay still. The curve is
-   exponential, so hardly anything shows at first and most of it arrives at the end.
-   500ms is DWELL in site.js. */
+   once it has left an open one, the words behind it do. The dim thins at the same time, or that
+   green could not be seen. The curve is exponential, so hardly anything shows at first and most
+   of it arrives at the end. 500ms is DWELL in site.js. */
 @media (hover: hover) and (pointer: fine) {
   .page :is(.infobox, .wikitable):hover :is(th, td, a, .ib-title),
-  .pop.big:not(:hover) :is(th, td, a, caption, .ib-title) {
+  body:has(> .pop.big:not(:hover)) .page :is(h1, h2, p, th, td, a, button, span, .ib-title) {
     animation: dwell 500ms cubic-bezier(0.7, 0, 0.84, 0) forwards;
+  }
+  .pop-shade:has(+ .pop.big:not(:hover)) {
+    animation: thin 500ms cubic-bezier(0.7, 0, 0.84, 0) forwards;
   }
 }
 @keyframes dwell {
   to {
     color: var(--link);
+  }
+}
+@keyframes thin {
+  to {
+    background-color: rgb(0 0 0 / 0.2);
   }
 }
